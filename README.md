@@ -95,3 +95,7 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 - 저장소: https://github.com/ddyou-studio/ddyou-studio.github.io (조직 ddyou-studio, 공개)
 - `main`에 push하면 `.github/workflows/pages.yml`이 자동으로 빌드·배포 (Pages 소스: GitHub Actions).
 - 빌드는 상대 경로(`base: "./"`)라 루트·하위 경로 어디서나 동작. 오프라인 캐시는 HTTPS인 이 주소에서 활성화됨.
+
+## 업데이트 6 (2026-12-03)
+- 정면·측면 사진: 높이를 맞추고 폭을 원본 비율대로 나누도록 변경. 가로 모드 등 공간이 좁아도 두 사진이 겹치지 않고 함께 줄어듦(간격 유지).
+- 가로 모드 3D: 칸 경계에서 핀셋이 뚝 잘리지 않도록 오른쪽·위쪽 가장자리를 부드럽게 흐림.

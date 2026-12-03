@@ -21,6 +21,9 @@ export function createCurlController({ curls, els, scene, reducedMotion, onSelec
     els.desc.replaceChildren(...L.description.map((line) => { const p = document.createElement("p"); p.textContent = line; return p; }));
     setPhoto(els.front, c.images?.front, `${L.imageAlt} — ${t("front")}`);
     setPhoto(els.side, c.images?.side, `${L.imageAlt} — ${t("side")}`);
+    // 두 사진의 높이를 맞추고 폭은 원본 비율대로 나눈다(좁은 공간에서도 겹치지 않음)
+    const r = (d) => (d?.src ? d.w / d.h : 4 / 3);
+    els.photos.style.setProperty("--rsum", (r(c.images?.front) + r(c.images?.side)).toFixed(4));
     els.panel.setAttribute("aria-labelledby", `tab-${id}`);
     els.panel.dataset.curl = id;
     shownId = id;
@@ -32,10 +35,12 @@ export function createCurlController({ curls, els, scene, reducedMotion, onSelec
     if (!data?.src) {
       img.removeAttribute("src"); img.hidden = true; empty.hidden = false;
       frame.style.aspectRatio = "4 / 3";
+      frame.parentElement.style.setProperty("--r", (4 / 3).toFixed(4));
       return;
     }
     img.hidden = false; empty.hidden = true;
     frame.style.aspectRatio = `${data.w} / ${data.h}`;
+    frame.parentElement.style.setProperty("--r", (data.w / data.h).toFixed(4));
     img.alt = alt;
     img.onerror = () => { img.hidden = true; empty.hidden = false; };
     if (img.getAttribute("src") !== data.src) img.src = data.src;
