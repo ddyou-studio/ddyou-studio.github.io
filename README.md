@@ -1,0 +1,91 @@
+# DDYOU — LASH CURL DESIGN (iPad 세로형 상담 안내판)
+
+매장 상담 중 iPad로 3가지 속눈썹 펌 컬(NATURAL / ROUND / LIFT)을 비교하는 인터랙티브 안내판입니다.
+HTML + CSS + ES Modules + Three.js(0.187) + GSAP(3.15) + Vite(8). 외부 CDN 없이 모든 런타임·폰트를 번들합니다.
+
+## 실행
+
+```powershell
+npm ci            # package-lock.json 기준 재현 설치 (처음이면 npm install)
+npm run dev       # 개발 서버  http://localhost:5180
+npm run build     # 배포용 정적 파일 → dist/
+npm run preview   # dist 미리보기 http://localhost:4180
+npm run images    # (사진 교체 시) 원본 → public/assets/images WebP 복사본 재생성
+```
+
+## iPad에서 보기
+
+- **같은 와이파이에서 테스트:** PC에서 `npm run preview` 실행 후 iPad Safari에서 `http://<PC의 IP>:4180` 접속
+  (PC의 IP는 `ipconfig`의 IPv4 주소). 이 방식은 HTTP라서 **오프라인 캐시(서비스워커)는 동작하지 않습니다.**
+- **매장 운영(오프라인 포함):** `dist/` 폴더를 HTTPS 정적 호스팅(예: Netlify, Vercel, GitHub Pages 등)에 올린 뒤
+  iPad Safari로 한 번 접속 → 공유 버튼 → **홈 화면에 추가**. 첫 접속에서 모든 파일이 캐시되면 이후 인터넷이 끊겨도 열립니다.
+  (아직 배포한 주소는 없습니다.)
+- `index.html`만 iPad로 보내 `file://`로 여는 방식은 모듈·캐시 보안 제한 때문에 지원하지 않습니다.
+- 자동 잠금 방지는 웹페이지가 바꿀 수 없습니다. iPad **설정 → 디스플레이 및 밝기 → 자동 잠금 → 안 함**,
+  화면 고정이 필요하면 **설정 → 손쉬운 사용 → 사용법 유도**를 사용하세요.
+
+## 사진 교체
+
+1. `속눈썹 안내판/` 폴더의 원본을 같은 이름으로 바꾸거나, `scripts/prepare-images.mjs`의 `MAP`을 수정
+2. `npm run images` → 출력된 width/height를 `src/data/curls.js`의 `images.front / images.side`에 반영
+3. 사진이 없으면 `images.front: null`로 두면 해당 칸에 "시술 이미지 준비 중"이 표시됩니다.
+
+## 컬러·로고 변경
+
+- 색: `src/styles/tokens.css` (`--color-accent`가 DDYOU 블루. 현재 디자인 시스템 blue400 `#99CDEC`)
+- 로고: 현재 텍스트 워드마크(임시). 공식 파일이 오면 `public/assets/brand/logo.svg`에 넣고 `index.html`의 `.logo`를 `<img>`로 교체
+- 앱 아이콘: `public/assets/brand/icon-*.png` (임시, `scripts/make-icons.mjs`로 생성)
+
+## 구조
+
+```
+src/data/curls.js                 컬 문구·사진 (단일 데이터 소스)
+src/scene/curvePresets.js         3가지 곡선 데이터 (3D·탭 아이콘·대체 SVG 공용)
+src/scene/createLash.js           가변 반경 튜브 속눈썹 (같은 샘플 수 → morph)
+src/scene/createTweezers.js       프로시저럴 블랙 핀셋 (레퍼런스 기반 시각 구현, 실물 스캔 아님)
+src/scene/createScene.js          렌더러 1개, 조명, 카메라, 등장·전환 모션, 드래그 관찰
+src/interaction/curlController.js 선택 상태 → 탭·텍스트·사진·3D 동기화
+src/interaction/gestures.js       정보/사진 영역 스와이프, 3D 영역 드래그
+src/fallback/renderCurlSilhouette.js  SVG 실루엣 (WebGL 실패 시, 하단 아이콘)
+vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
+```
+
+## 디버그
+
+- `?fallback` — WebGL 대신 SVG 대체 화면 강제 (예: `http://localhost:4180/?fallback`)
+- 콘솔 `window.__ddyou.controller.select('round')`
+
+## 업데이트 (2026-12-03)
+- 핀셋 레이어: 핀셋을 속눈썹보다 카메라 쪽(Z +0.09)에 배치해 앞쪽 암이 항상 속눈썹 위에 보이도록 수정 (`src/scene/createScene.js`의 `TWEEZER_Z`).
+- 한눈에 보기: 상단 "The Art of Curl." 클릭 시 3가지 컬(명칭·설명·곡선·정면/측면 사진)을 한 페이지에 정리한 화면이 열림. 항목을 누르면 해당 컬로 이동, ✕ 또는 Esc로 닫힘 (`src/overview.js`, `src/styles/overview.css`).
+- 로고 워드마크 폰트: Noto Serif KR 500 (`@fontsource/noto-serif-kr`, 라틴 서브셋만 로컬 포함).
+
+## 업데이트 2 (2026-12-03)
+- 포인트 컬러: 로고·번호·선택 표시·버튼 테두리에 디자인 시스템 blue600(#608FAD), 배경 상·하단의 은은한 그라데이션에 blue400(#99CDEC)을 사용 (`src/styles/tokens.css`). 로고 크기 30–40px로 확대.
+- 다국어: 로고 줄 오른쪽 `한 · 日 · EN · 中` 전환. 기본은 한국어이며 새로 열 때마다 한국어로 시작. 문구는 `src/i18n.js`(UI)와 `src/data/curls.js`의 `i18n`(컬 명칭·설명).
+  **일본어·영어·중국어(간체)는 번역 초안이므로 원어민 검수가 필요합니다.** 영어는 영문 명칭과 부제가 겹쳐서 부제를 숨김.
+- "한눈에 보기" → "컬 룩북"(日: カール ルックブック / EN: Curl Lookbook / 中: 卷翘图鉴).
+- 룩북 사진: 눈을 중심으로 자른 정사각 크롭본 `public/assets/images/square/*.webp` (640×640, `npm run images:square`로 재생성. 크롭 위치는 `scripts/make-squares.mjs`의 표에서 조정). 메인 화면 사진은 기존처럼 크롭 없음.
+
+## 업데이트 3 (2026-12-03)
+- 배경: 그라데이션 제거, 원래 단색(#F3F4F5)으로 복귀.
+- 로고: 로고 전용 비비드 블루 `--color-logo: #259EE4` (blue400과 같은 색상에서 채도·명도 조정). 다른 포인트(번호, 선택 표시)는 blue600 유지.
+- 타이틀: `THE ART OF CURL.` 대문자, Inter 600, 넓은 자간, 양옆 가는 선.
+- 인터랙션
+  - 언어 스위치: 선택 배경이 미끄러지는 세그먼트 컨트롤. 메인과 컬 룩북 양쪽에 있고 서로 동기화. 언어 변경 시 글자가 흐려졌다 선명해지는 전환.
+  - 컬 전환: 텍스트가 줄 단위로 흐림이 걷히며 등장, 사진이 뒤따라 등장. 하단 선택 막대는 늘어났다 줄어드는 탄성 모션, 아이콘은 살짝 튀어오름.
+  - 스와이프: 정보·사진 영역이 손가락을 따라 움직이고, 처음/마지막 컬에서는 고무줄처럼 저항. 거리 또는 빠르기로 넘김 판단.
+  - 사진 크게 보기(`src/viewer.js`): 사진을 탭하면 썸네일에서 확대되어 열림. 정면/측면 전환(버튼·좌우 스와이프), 핀치 확대(최대 4배), 더블탭 확대/복귀, 확대 중 드래그 이동, 아래로 밀어 닫기, ✕/Esc. 룩북 사진에서도 열림.
+  - 컬 룩북: 제목 버튼 위치에서 원형으로 퍼지며 열리고 같은 자리로 모이며 닫힘.
+  - 3D: 끌었다 놓으면 탄성 있게 원위치.
+  - 모든 버튼에 누름 피드백. 움직임 줄이기 설정 시 애니메이션 생략.
+
+## 업데이트 4 (2026-12-03)
+- 사진 크게 보기 표시 아이콘 축소(메인 28→20px, 룩북 24→18px, 더 투명하게).
+- 배경: 상단 blue400 그라데이션 복원(하단 그라데이션은 없음). 로고 색은 블랙(#141414).
+- 언어 전환: 미끄러지는 선택 배경·흐림 전환을 제거하고 단순 버튼으로 복귀(메인 헤더에만). 선택 색은 블랙 배경/흰 글자, 테두리는 옅은 회색.
+- 타이틀: 양옆 선과 마침표 제거(`THE ART OF CURL`). "컬 룩북" 버튼 글자 굵기 700.
+
+## 업데이트 5 (2026-12-03)
+- 컬 룩북: 사진 확대 아이콘·사진 탭 확대 제거(카드 어디를 눌러도 해당 컬로 이동). 내추럴 측면 사진은 룩북 크롭본에서만 좌우반전(`scripts/make-squares.mjs`의 flip). 메인 화면 사진은 원본 방향 그대로.
+- 3D 쇼케이스: 첫 진입과 컬 선택 때마다 rig가 좌우로 한 번 천천히 기울었다 돌아오며(약 +11° → −7° → 0°, 2.9초) 핀셋의 빛 반사가 흐르듯 보임. 손으로 잡으면 즉시 멈추고 손 조작 우선. 움직임 줄이기 설정 시 생략.

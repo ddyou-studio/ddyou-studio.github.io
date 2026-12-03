@@ -1,0 +1,9 @@
+/* 최초 진입: JS(GSAP)가 연출을 맡고, 실패 시에도 내용이 보이도록 기본은 보이는 상태 */
+.app[data-intro="pending"] .title,
+.app[data-intro="pending"] .panel { opacity: 0; }
+.app[data-intro="done"] .title,
+.app[data-intro="done"] .panel { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}

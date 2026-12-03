@@ -1,0 +1,93 @@
+/* 컬 룩북 — 3가지 컬을 한 화면(834×1194 기준)에 정리. 높이가 부족하면 내부 스크롤. */
+.overview {
+  position: fixed; inset: 0; z-index: 10;
+  background: var(--bg-gradient);
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column;
+  padding:
+    max(env(safe-area-inset-top), clamp(20px, 2.6vh, 36px))
+    max(env(safe-area-inset-right), var(--gutter))
+    max(env(safe-area-inset-bottom), clamp(20px, 2.6vh, 36px))
+    max(env(safe-area-inset-left), var(--gutter));
+}
+.overview[hidden] { display: none; }
+.overview { --ov-photo-max: clamp(130px, 15.5vh, 210px); }
+
+.ov-head { position: relative; text-align: center; flex: none; }
+.ov-title {
+  margin: clamp(12px, 2vh, 26px) 0 0;
+  font-family: var(--font-en); font-weight: 600;
+  font-size: clamp(17px, 2.3vw, 21px); letter-spacing: 0.26em; text-transform: uppercase; line-height: 1.2;
+}
+.ov-close {
+  position: absolute; top: calc(clamp(30px, 4.4vw, 40px) / 2 - 26px); right: -12px;
+  width: 52px; height: 52px; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; color: var(--color-text);
+  display: grid; place-items: center; touch-action: manipulation;
+}
+.ov-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.ov-close:active { background: rgba(0,0,0,.05); }
+.ov-close:focus-visible { outline: 2px solid var(--color-accent-strong); outline-offset: 2px; }
+
+.ov-list {
+  list-style: none; margin: clamp(20px, 3vh, 40px) 0 0; padding: 0;
+  flex: 1; min-height: 0;
+  display: grid; grid-template-rows: repeat(3, 1fr);
+}
+.ov-item { border-top: 1px solid var(--color-accent-line); min-height: 0; }
+.ov-item:last-child { border-bottom: 1px solid var(--color-accent-line); }
+
+.ov-card {
+  appearance: none; border: 0; background: none; cursor: pointer; text-align: left;
+  width: 100%; height: 100%;
+  padding: clamp(18px, 2.4vh, 30px) 0;
+  display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(20px, 3.2vw, 36px); align-items: center;
+  touch-action: manipulation;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.ov-card:active { background: rgba(0,0,0,.025); }
+.ov-card:focus-visible { outline: 2px solid var(--color-accent-strong); outline-offset: -2px; }
+
+.ov-mark { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(10px, 1.4vh, 16px); }
+.ov-index { font-family: var(--font-en); font-size: 12px; font-weight: 500; letter-spacing: 0.18em; color: var(--color-accent-strong); }
+.ov-icon { width: 44px; height: 32px; overflow: visible; }
+.ov-icon .curl-path { fill: var(--color-metal); }
+.ov-icon .curl-root { fill: var(--color-accent); }
+.ov-en {
+  margin: 0; font-family: var(--font-en); font-weight: 400;
+  font-size: clamp(24px, 3.4vw, 32px); letter-spacing: 0.06em; line-height: 1.05;
+}
+.ov-ko { margin: 6px 0 0; font-size: clamp(16px, 2.1vw, 19px); font-weight: 500; }
+.ov-desc {
+  margin-top: clamp(10px, 1.3vh, 14px);
+  font-size: clamp(14px, 1.8vw, 16px); line-height: 1.6;
+  color: var(--color-text-secondary);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.ov-desc p { margin: 0; }
+
+.ov-photos {
+  display: grid; grid-template-columns: repeat(2, minmax(0, var(--ov-photo-max))); justify-content: end;
+  gap: clamp(10px, 1.6vw, 16px); min-width: 0;
+}
+.ov-photo { margin: 0; min-width: 0; text-align: center; }
+.ov-frame {
+  aspect-ratio: 1 / 1; width: 100%;
+  overflow: hidden; border-radius: 4px;
+  background: #E6EDF2; display: grid; place-items: center;
+}
+.ov-frame { position: relative; }
+.ov-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }  /* 정사각 크롭본 — 눈이 중심 */
+.ov-photo figcaption { margin-top: 6px; font-size: 11px; letter-spacing: 0.08em; color: var(--color-text-tertiary); }
+
+/* 폭이 좁으면 텍스트 위, 사진 아래 */
+@media (max-width: 700px) {
+  .ov-card { grid-template-columns: 1fr; }
+  .ov-photos { justify-content: start; }
+}
+@media (max-height: 900px) {
+  .ov-list { grid-template-rows: none; }
+  .overview { --ov-photo-max: 160px; }
+}

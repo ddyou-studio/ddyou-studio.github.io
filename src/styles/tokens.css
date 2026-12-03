@@ -1,0 +1,33 @@
+/* DDYOU 토큰
+   - --color-accent: DDYOU 디자인 시스템 blue400(#99CDEC, "Extracted: logo"). 브랜드 승인 전 Draft 값.
+   - 뉴트럴은 작업지시서의 임시값. 공식 가이드가 생기면 이 파일만 바꾸면 된다. */
+:root {
+  --color-bg: #F3F4F5;
+  --color-surface: #FFFFFF;
+  --color-text: #141414;
+  --color-text-secondary: #565B61;
+  --color-text-tertiary: #8A9096;
+  --color-line: #DADDE0;
+  --color-accent: #99CDEC;
+  --color-accent-strong: #608FAD; /* blue600: 포커스 링 등 대비가 필요한 곳 */
+  --color-metal: #212327;
+  --color-logo: #141414;
+  /* 상단에만 blue400(#99CDEC)이 은은하게 번지는 배경 */
+  --bg-gradient:
+    radial-gradient(130% 48% at 50% 0%, rgba(153, 205, 236, 0.34) 0%, rgba(153, 205, 236, 0) 72%),
+    var(--color-bg);
+  --color-accent-soft: rgba(153, 205, 236, 0.22);  /* blue400 투명 — 배경·선택 표시용 */
+  --color-accent-line: rgba(96, 143, 173, 0.32);   /* blue600 투명 — 테두리 */
+
+  --font-en: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-logo: "Noto Serif KR", "Times New Roman", serif;
+  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-zh: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-ko: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 40px; --space-6: 48px;
+  --gutter: clamp(32px, 5.6vw, 56px);
+
+  --ease-out: cubic-bezier(.22,.61,.24,1);
+  --dur-fast: 180ms;
+}
