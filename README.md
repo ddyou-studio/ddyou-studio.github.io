@@ -89,3 +89,9 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 ## 업데이트 5 (2026-12-03)
 - 컬 룩북: 사진 확대 아이콘·사진 탭 확대 제거(카드 어디를 눌러도 해당 컬로 이동). 내추럴 측면 사진은 룩북 크롭본에서만 좌우반전(`scripts/make-squares.mjs`의 flip). 메인 화면 사진은 원본 방향 그대로.
 - 3D 쇼케이스: 첫 진입과 컬 선택 때마다 rig가 좌우로 한 번 천천히 기울었다 돌아오며(약 +11° → −7° → 0°, 2.9초) 핀셋의 빛 반사가 흐르듯 보임. 손으로 잡으면 즉시 멈추고 손 조작 우선. 움직임 줄이기 설정 시 생략.
+
+## 배포 (GitHub Pages)
+- 주소: https://ddyou-studio.github.io/
+- 저장소: https://github.com/ddyou-studio/ddyou-studio.github.io (조직 ddyou-studio, 공개)
+- `main`에 push하면 `.github/workflows/pages.yml`이 자동으로 빌드·배포 (Pages 소스: GitHub Actions).
+- 빌드는 상대 경로(`base: "./"`)라 루트·하위 경로 어디서나 동작. 오프라인 캐시는 HTTPS인 이 주소에서 활성화됨.
