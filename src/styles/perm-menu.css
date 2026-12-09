@@ -56,13 +56,13 @@
 .perm-name {
   margin: 0;
   font-size: clamp(20px, 2.8vw, 24px); font-weight: 600;
-  line-height: 1.36; letter-spacing: -0.015em;
+  line-height: 1.3; letter-spacing: -0.015em;
   word-break: keep-all; overflow-wrap: break-word;
 }
 .perm-name-line { display: block; }
 .perm-name.is-en { font-family: var(--font-en); font-size: clamp(16px, 2.1vw, 18px); font-weight: 500; letter-spacing: 0.08em; line-height: 1.5; }
 .perm-en {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-family: var(--font-en); font-size: 11px; font-weight: 500; letter-spacing: 0.2em; line-height: 1.5;
   color: var(--color-text-tertiary);
 }
@@ -70,13 +70,13 @@
   min-width: 0; max-width: 31em;
   padding-top: 2px;
   font-size: clamp(16px, 2.2vw, 18px);
-  line-height: 1.72;
+  line-height: 1.68;
   color: var(--color-text-secondary);
   word-break: keep-all; overflow-wrap: break-word;
   text-wrap: pretty;
 }
 .perm-desc p { margin: 0; }
-.perm-desc p + p { margin-top: 0.5em; }
+.perm-desc p + p { margin-top: 0; }   /* 문단 사이도 줄 간격과 같은 리듬으로 */
 :lang(ja) .perm-desc, :lang(zh-Hans) .perm-desc,
 :lang(ja) .perm-name, :lang(zh-Hans) .perm-name { word-break: normal; line-break: strict; }
 
@@ -93,4 +93,38 @@
   .perm-row { grid-template-columns: 76px minmax(0, 25%) minmax(0, 1fr); padding: clamp(16px, 2.2vh, 32px) 0; }
   .perm-desc { max-width: 40em; }
   .perm-titles { margin-top: clamp(16px, 2.8vh, 40px); }
+}
+
+/* ---- 섹션 하이라이트: 마우스를 올리면(터치 기기는 탭하면) 행 전체에 블루 그라데이션이 번지며 섹션이 잡힌다 ----
+   커서 위치(--mx, --my)를 따라 은은한 빛이 움직이고, 나머지 행은 살짝 물러난다. 상담 중 강조 표시일 뿐 선택·예약이 아님. */
+.perm-row { --mx: 30%; --my: 50%; isolation: isolate; transition: opacity 360ms var(--ease-out); }
+.perm-row::before {
+  content: ""; position: absolute; z-index: -1;
+  inset: 0 calc(-1 * clamp(14px, 2.4vw, 28px));
+  background:
+    radial-gradient(520px circle at var(--mx) var(--my), rgba(153, 205, 236, 0.30), rgba(153, 205, 236, 0) 62%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.62) 14%, rgba(255, 255, 255, 0.4) 70%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+  pointer-events: none;
+}
+/* 왼쪽 가는 블루 인디케이터 */
+.perm-row::after {
+  content: ""; position: absolute; left: calc(-1 * clamp(14px, 2.4vw, 28px)); top: 22%; bottom: 22%; width: 2px;
+  background: var(--color-accent); border-radius: 2px;
+  transform: scaleY(0); transform-origin: 50% 50%;
+  transition: transform 420ms var(--ease-out);
+}
+.perm-num, .perm-head, .perm-desc { transition: color 320ms var(--ease-out), transform 420ms var(--ease-out); }
+.perm-rule { transition: background-color 320ms var(--ease-out); }
+
+.perm-row.is-lit::before { opacity: 1; }
+.perm-row.is-lit::after { transform: scaleY(1); }
+.perm-row.is-lit .perm-num { color: var(--color-accent-strong); }
+.perm-row.is-lit .perm-head { transform: translateX(4px); }
+.perm-row.is-lit .perm-desc { color: var(--color-text); }
+.perm-list.has-lit .perm-row:not(.is-lit) { opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .perm-row.is-lit .perm-head { transform: none; }
 }

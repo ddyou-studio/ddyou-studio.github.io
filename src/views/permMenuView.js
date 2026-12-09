@@ -7,6 +7,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 export function createPermMenuView({ root, list, reducedMotion }) {
   function render() {
+    lit = null; list.classList.remove("has-lit");
     const lang = getLang();
     list.setAttribute("aria-label", t("permList"));
     list.innerHTML = permMenus.map((m) => {
@@ -43,5 +44,35 @@ export function createPermMenuView({ root, list, reducedMotion }) {
     return tl;
   }
 
-  return { render, reveal };
+  // ---- 섹션 하이라이트 ----
+  // 마우스: 올린 행에 그라데이션(커서를 따라 빛이 이동). 터치(iPad): 행을 탭하면 강조, 다시 탭하거나 바깥을 탭하면 해제.
+  let lit = null;
+  function light(row) {
+    if (row === lit) return;
+    lit?.classList.remove("is-lit");
+    lit = row;
+    row?.classList.add("is-lit");
+    list.classList.toggle("has-lit", !!row);
+  }
+  function track(row, e) {
+    const r = row.getBoundingClientRect();
+    row.style.setProperty("--mx", `${Math.round(e.clientX - r.left)}px`);
+    row.style.setProperty("--my", `${Math.round(e.clientY - r.top)}px`);
+  }
+  list.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const row = e.target.closest(".perm-row");
+    if (row) { track(row, e); light(row); }
+  });
+  list.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") light(null); });
+  list.addEventListener("click", (e) => {
+    if (e.pointerType === "mouse" || window.getSelection()?.toString()) return;   // 마우스는 hover로 처리, 글자 선택 중이면 무시
+    const row = e.target.closest(".perm-row");
+    if (!row) return;
+    track(row, e);
+    light(row === lit ? null : row);
+  });
+  root.addEventListener("click", (e) => { if (lit && e.pointerType !== "mouse" && !e.target.closest(".perm-row")) light(null); });
+
+  return { render, reveal, clearHighlight: () => light(null) };
 }

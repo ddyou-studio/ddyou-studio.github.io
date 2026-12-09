@@ -134,3 +134,8 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 
 **변경 파일**: `index.html`, `src/main.js`, `src/i18n.js`, `src/interaction/curlController.js`(settle 추가), `src/styles/layout.css`, `vite.config.js`, 신규 `src/data/permMenus.js`, `src/views/permMenuView.js`, `src/interaction/pageController.js`, `src/styles/perm-menu.css`.
 스크린샷: `docs/screenshots/2026-12-09/`.
+
+**미세조정 (2026-12-09, 최종 점검)**
+- 줄 간격: 설명 행간 1.68, 마스카라펌처럼 문단이 2개여도 문단 사이를 줄 간격과 같은 리듬으로 맞춤. 긴 메뉴명(04) 2줄 행간 1.3.
+- 섹션 하이라이트: 마우스를 메뉴 위에 올리면 그 행에 블루 그라데이션이 번지고(커서를 따라 빛이 움직임), 왼쪽에 얇은 블루 선, 번호가 블루로 바뀌며 나머지 행은 살짝 흐려집니다.
+  iPad 등 터치 기기에서는 행을 탭하면 같은 강조가 켜지고, 다시 탭하거나 바깥을 탭하면 꺼집니다. 상담 중 "지금 보는 메뉴" 표시일 뿐 선택·예약 기능이 아닙니다. 화면을 이동하면 초기화됩니다.

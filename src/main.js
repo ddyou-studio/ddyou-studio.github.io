@@ -211,6 +211,7 @@ const pages = createPageController({
   indicator: $("pagenav-indicator"),
   reducedMotion,
   onBeforeLeave: (from) => {
+    if (from === "perm") permView.clearHighlight();
     if (from !== "curl") return;
     // 실행 중인 컬 전환·드래그를 정리하고 렌더 루프 중단(선택 컬은 controller에 그대로 유지)
     controller.settle();
