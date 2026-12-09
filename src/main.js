@@ -237,6 +237,8 @@ pages.init();
 permView.reveal();
 if (!reducedMotion) gsap.fromTo(".pagenav", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.25, delay: 0.3, ease: "power2.out", clearProps: "transform" });
 setTimeout(() => gsap.set(".pagenav", { opacity: 1 }), 1200);
+// 하단 02 화살표가 한 번 살짝 움직여 다음 화면이 있음을 알림
+if (!reducedMotion) gsap.to(".pagenav-arrow", { x: 4, duration: 0.32, ease: "sine.inOut", yoyo: true, repeat: 3, delay: 1.1 });
 
 // 메뉴를 읽는 동안 3D 모듈을 여유 시간에 미리 받아 둔다(장면 생성·렌더링은 컬 화면 진입 시)
 (window.requestIdleCallback || ((fn) => setTimeout(fn, 600)))(() => import("./scene/createScene.js").catch(() => {}));

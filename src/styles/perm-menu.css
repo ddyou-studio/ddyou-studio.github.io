@@ -23,86 +23,74 @@
 .perm-sub { margin: clamp(8px, 1.1vh, 14px) 0 0; font-size: clamp(17px, 2.3vw, 20px); font-weight: 500; color: var(--color-text-secondary); }
 .perm-sub:empty { display: none; }
 
-/* 메뉴 4종: 하나의 캔버스에 이어지는 행 — 번호 열 / 제목 열 / 본문 열 */
+/* 메뉴 4종: 하나의 캔버스에 이어지는 행 — 번호 열 / 제목 열 / 본문 열.
+   목록이 남는 세로 공간을 모두 차지하고, 행들이 그 공간을 고르게 나눠 가진다(화면이 길수록 여백이 넉넉해짐). */
 .perm-list {
   list-style: none; padding: 0;
+  flex: 1 0 auto;
+  display: flex; flex-direction: column;
   width: 100%; max-width: 780px;
-  margin: clamp(24px, 3.8vh, 60px) auto 0;
-  border-top: 1px solid var(--color-line);
+  margin: clamp(28px, 4.6vh, 68px) auto clamp(8px, 1.6vh, 24px);
 }
 .perm-row {
+  position: relative;
+  flex: 1 0 auto;
   display: grid;
-  grid-template-columns: 40px minmax(0, 27%) minmax(0, 1fr);
-  column-gap: clamp(14px, 2.8vw, 30px);
-  align-items: start;
-  padding: clamp(20px, 2.6vh, 32px) 0;
-  border-bottom: 1px solid var(--color-line);
+  grid-template-columns: clamp(52px, 8.6vw, 76px) minmax(0, 28%) minmax(0, 1fr);
+  column-gap: clamp(14px, 2.8vw, 34px);
+  align-content: center; align-items: start;
+  padding: clamp(18px, 2.4vh, 40px) 0;
+}
+/* 행 구분선: 첫 진입 때 왼쪽에서 오른쪽으로 그어진다 */
+.perm-rule {
+  position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: var(--color-line); transform-origin: 0 50%;
 }
 .perm-num {
-  padding-top: 0.55em;
-  font-family: var(--font-en); font-size: 12px; font-weight: 500; letter-spacing: 0.18em;
-  color: var(--color-accent-strong);
+  font-family: var(--font-en); font-weight: 300;
+  font-size: clamp(24px, 3.3vw, 32px); line-height: 1; letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-tertiary);
 }
 .perm-head { min-width: 0; }
 .perm-name {
   margin: 0;
-  font-size: clamp(19px, 2.7vw, 23px); font-weight: 600;
-  line-height: 1.38; letter-spacing: -0.01em;
+  font-size: clamp(20px, 2.8vw, 24px); font-weight: 600;
+  line-height: 1.36; letter-spacing: -0.015em;
   word-break: keep-all; overflow-wrap: break-word;
 }
 .perm-name-line { display: block; }
-.perm-name.is-en { font-family: var(--font-en); font-size: clamp(16px, 2.1vw, 18px); font-weight: 500; letter-spacing: 0.06em; line-height: 1.45; }
+.perm-name.is-en { font-family: var(--font-en); font-size: clamp(16px, 2.1vw, 18px); font-weight: 500; letter-spacing: 0.08em; line-height: 1.5; }
 .perm-en {
-  margin: 8px 0 0;
-  font-family: var(--font-en); font-size: 11px; font-weight: 500; letter-spacing: 0.16em; line-height: 1.5;
+  margin: 12px 0 0;
+  font-family: var(--font-en); font-size: 11px; font-weight: 500; letter-spacing: 0.2em; line-height: 1.5;
   color: var(--color-text-tertiary);
 }
 .perm-desc {
-  min-width: 0;
-  font-size: clamp(16px, 2.15vw, 18px);
-  line-height: 1.62;
+  min-width: 0; max-width: 31em;
+  padding-top: 2px;
+  font-size: clamp(16px, 2.2vw, 18px);
+  line-height: 1.72;
   color: var(--color-text-secondary);
   word-break: keep-all; overflow-wrap: break-word;
   text-wrap: pretty;
 }
 .perm-desc p { margin: 0; }
-.perm-desc p + p { margin-top: 0.4em; }
+.perm-desc p + p { margin-top: 0.5em; }
 :lang(ja) .perm-desc, :lang(zh-Hans) .perm-desc,
 :lang(ja) .perm-name, :lang(zh-Hans) .perm-name { word-break: normal; line-break: strict; }
 
-/* 다음 화면으로: 컬 화면의 '컬 룩북' 버튼과 같은 계열 */
-.perm-cta { margin: clamp(26px, 3.6vh, 48px) 0 clamp(22px, 3vh, 40px); text-align: center; }
-.perm-next {
-  display: inline-flex; align-items: center; gap: 12px;
-  min-height: 48px; padding: 0 22px 0 24px;
-  border: 1px solid var(--color-accent-line); border-radius: 999px;
-  background: rgba(255, 255, 255, 0.5);
-  font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
-  color: var(--color-accent-strong);
-  cursor: pointer; touch-action: manipulation;
-  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms;
-}
-.perm-next:active { transform: scale(0.97); background: var(--color-accent-strong); color: #fff; border-color: transparent; }
-.perm-next:focus-visible { outline: 2px solid var(--color-accent-strong); outline-offset: 3px; }
-.perm-next-arrow { position: relative; width: 16px; height: 1.5px; background: currentColor; border-radius: 1px; }
-.perm-next-arrow::after {
-  content: ""; position: absolute; right: 0; top: 50%; width: 7px; height: 7px;
-  border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor;
-  transform: translateY(-50%) rotate(45deg); transform-origin: 70% 30%;
-}
-
 /* 좁은 화면: 제목과 설명을 위아래로 쌓는 구조 */
 @media (max-width: 620px) {
-  .perm-row { grid-template-columns: 30px minmax(0, 1fr); row-gap: 10px; }
+  .perm-row { grid-template-columns: 44px minmax(0, 1fr); row-gap: 12px; }
   .perm-desc { grid-column: 2; }
-  .perm-num { padding-top: 0.45em; }
+  .perm-num { font-size: 22px; padding-top: 2px; }
 }
 
 /* 가로 모드(보조): 본문 열을 넓혀 줄 수를 줄인다 */
 @media (orientation: landscape) and (min-width: 900px) {
-  .perm-list { max-width: 1000px; }
-  .perm-row { grid-template-columns: 44px minmax(0, 24%) minmax(0, 1fr); padding: clamp(16px, 2.2vh, 28px) 0; }
+  .perm-list { max-width: 1040px; margin-top: clamp(18px, 3vh, 44px); }
+  .perm-row { grid-template-columns: 76px minmax(0, 25%) minmax(0, 1fr); padding: clamp(16px, 2.2vh, 32px) 0; }
+  .perm-desc { max-width: 40em; }
   .perm-titles { margin-top: clamp(16px, 2.8vh, 40px); }
-  .perm-list { margin-top: clamp(18px, 3vh, 40px); }
-  .perm-cta { margin: clamp(18px, 2.6vh, 36px) 0 clamp(14px, 2vh, 28px); }
 }
