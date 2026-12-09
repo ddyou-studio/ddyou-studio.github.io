@@ -87,6 +87,16 @@ export function createCurlController({ curls, els, scene, reducedMotion, onSelec
     tl.fromTo(figs, { opacity: 0, y: 14, scale: 0.985 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: "power3.out" }, 0.3);
   }
 
+  // 화면을 떠날 때: 진행 중 전환을 끝 상태로 정리(다시 돌아왔을 때 반쯤 사라진 내용이 남지 않게)
+  function settle() {
+    if (!tl?.isActive()) return;
+    tl.kill(); tl = null;
+    renderContent(selectedId);
+    const nodes = [els.info, els.photos, ...els.info.children, ...els.photos.children];
+    gsap.killTweensOf(nodes);
+    gsap.set(nodes, { opacity: 1, y: 0, scale: 1, filter: "none" });
+  }
+
   function step(dir) {
     const i = curls.findIndex((c) => c.id === selectedId);
     const next = curls[Math.min(curls.length - 1, Math.max(0, i + dir))];
@@ -94,7 +104,7 @@ export function createCurlController({ curls, els, scene, reducedMotion, onSelec
   }
 
   return {
-    select, step, renderContent,
+    select, step, renderContent, settle,
     get selectedId() { return selectedId; },
     get shownId() { return shownId; },
     get busy() { return !!tl?.isActive(); },

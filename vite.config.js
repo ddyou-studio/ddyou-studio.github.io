@@ -26,6 +26,12 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin) return;
   const base = new URL("./", self.location).pathname;
   const key = url.pathname === base + "index.html" ? base : url.pathname;
+  // 페이지(HTML)는 네트워크 우선 → 배포 직후에도 최신 화면. 오프라인이면 캐시로 동작.
+  if (e.request.mode === "navigate") {
+    e.respondWith(fetch(e.request).then((res) => { if (res.ok && url.pathname.startsWith(base) && (url.pathname === base || url.pathname === base + "index.html")) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(base, copy)); } return res; }).catch(() => caches.match(base)));
+    return;
+  }
+  // 해시가 붙은 빌드 파일·이미지는 캐시 우선
   e.respondWith(caches.match(key).then((hit) => hit || fetch(e.request)));
 });
 `;

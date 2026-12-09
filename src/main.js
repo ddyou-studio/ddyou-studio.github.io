@@ -7,6 +7,7 @@ import "./styles/tokens.css";
 import "./styles/layout.css";
 import "./styles/motion.css";
 import "./styles/overview.css";
+import "./styles/perm-menu.css";
 import { gsap } from "gsap";
 import { curls, loc } from "./data/curls.js";
 import { LANGS, getLang, setLang, onLangChange, t } from "./i18n.js";
@@ -16,6 +17,8 @@ import { createCurlController } from "./interaction/curlController.js";
 import { bindSwipe, bindStageDrag } from "./interaction/gestures.js";
 import { createOverview } from "./overview.js";
 import { createViewer } from "./viewer.js";
+import { createPermMenuView } from "./views/permMenuView.js";
+import { createPageController } from "./interaction/pageController.js";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
@@ -36,6 +39,7 @@ const indicator = $("tab-indicator");
 // 선택 표시 막대: 이동하는 동안 잠깐 늘어났다가 제자리에서 줄어드는 탄성 모션
 let indX = null;
 function moveIndicator(id, animate = true) {
+  if ($("view-curl").hidden) return;      // 숨겨진 화면에서는 위치를 잴 수 없음 → 진입 시 다시 맞춤
   const btn = tabs.find((b) => b.dataset.id === id);
   const nav = indicator.parentElement.getBoundingClientRect();
   const r = btn.getBoundingClientRect();
@@ -64,15 +68,19 @@ for (const c of curls) for (const v of Object.values(c.images || {})) {
   const im = new Image(); im.src = v.src; im.decode?.().catch(() => {});
 }
 
-// ---- 언어 전환 (기본 한국어, 매 실행 시 한국어로 시작) ----
-const langEl = $("lang");
-langEl.innerHTML = LANGS.map((l) => `<button type="button" class="lang-btn" data-lang="${l.id}" lang="${l.html}" aria-label="${l.name}" aria-pressed="${l.id === "ko"}">${l.label}</button>`).join("");
-langEl.addEventListener("click", (e) => { const b = e.target.closest(".lang-btn"); if (b) setLang(b.dataset.lang); });
+// ---- 언어 전환 (기본 한국어, 매 실행 시 한국어로 시작) — 두 화면의 같은 위치에 동일한 전환 버튼 ----
+const langEls = [...document.querySelectorAll("[data-lang-switch]")];
+for (const langEl of langEls) {
+  langEl.innerHTML = LANGS.map((l) => `<button type="button" class="lang-btn" data-lang="${l.id}" lang="${l.html}" aria-label="${l.name}" aria-pressed="${l.id === "ko"}">${l.label}</button>`).join("");
+  langEl.addEventListener("click", (e) => { const b = e.target.closest(".lang-btn"); if (b) setLang(b.dataset.lang); });
+}
 function applyStaticText() {
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
-  langEl.setAttribute("aria-label", t("lang"));
-  for (const b of langEl.children) b.setAttribute("aria-pressed", String(b.dataset.lang === getLang()));
+  for (const langEl of langEls) {
+    langEl.setAttribute("aria-label", t("lang"));
+    for (const b of langEl.children) b.setAttribute("aria-pressed", String(b.dataset.lang === getLang()));
+  }
   document.querySelectorAll(".photo-frame").forEach((f) => f.setAttribute("aria-label", t("zoom")));
   for (const btn of tabs) {
     const c = curls.find((x) => x.id === btn.dataset.id), L = loc(c, getLang());
@@ -130,8 +138,8 @@ document.querySelectorAll(".photo-frame").forEach((f) => {
     if (im && !im.hidden && im.getAttribute("src")) viewer.open(controller.selectedId, f.closest(".photo").dataset.view, im);
   });
 });
-window.addEventListener("resize", () => moveIndicator(controller.selectedId, false));
-document.fonts?.ready.then(() => moveIndicator(controller.selectedId, false));
+window.addEventListener("resize", () => { moveIndicator(controller.selectedId, false); pages.moveIndicator(false); });
+document.fonts?.ready.then(() => { moveIndicator(controller.selectedId, false); pages.moveIndicator(false); });
 
 // ---- WebGL 대체 화면 (같은 곡선 데이터의 SVG 실루엣 — 3D 렌더링 아님) ----
 const fallback = $("stage-fallback");
@@ -148,16 +156,6 @@ function useFallback(reason) {
   fallbackShow(controller.selectedId);
 }
 
-// ---- 최초 진입 연출 ----
-function intro() {
-  if (reducedMotion) { app.dataset.intro = "done"; return; }
-  const tl = gsap.timeline({ onComplete: () => (app.dataset.intro = "done") });
-  tl.fromTo(".title", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.1);
-  tl.fromTo(".panel", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.65);
-  // 안전장치: 애니메이션 프레임이 멈춘 환경(백그라운드 탭 등)에서도 내용은 반드시 보이게
-  setTimeout(() => { if (tl.progress() < 1) tl.progress(1); }, 1600);
-}
-
 async function initScene() {
   const params = new URLSearchParams(location.search);
   const { createScene, webglAvailable } = await import("./scene/createScene.js");
@@ -169,18 +167,20 @@ async function initScene() {
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); useFallback("WebGL 컨텍스트 손실"); });
   // 3D 준비 전에 사용자가 다른 컬을 골랐다면 그 형태로 맞춘다
   if (controller.selectedId !== curls[0].id) scene.morphTo(curls.find((c) => c.id === controller.selectedId).curvePreset, { duration: 0 });
-  scene.intro();
+  // 컬 화면 첫 진입: 핀셋 등장 모션. (로딩 중 메뉴로 돌아갔다면 다음 진입 때 실행)
+  if (pages.page === "curl") scene.intro(); else introPending = true;
+  syncRunning();
   bindStageDrag($("stage"), { onDrag: (x, y) => scene?.setDrag(x, y), onRelease: () => scene?.releaseDrag() });
   document.addEventListener("visibilitychange", syncRunning);
 }
 
-// 3D는 화면이 가려진 동안(백그라운드, 룩북, 사진 뷰어) 멈춘다
-function syncRunning() { scene?.setRunning(!document.hidden && !overview.isOpen && !viewer.isOpen); }
+// 3D는 화면이 가려진 동안(메뉴 화면, 백그라운드, 룩북, 사진 뷰어) 멈춘다 — 메뉴 화면에서는 WebGL을 그리지 않음
+function syncRunning() { scene?.setRunning(pages.page === "curl" && !document.hidden && !overview.isOpen && !viewer.isOpen); }
 
 // ---- 컬 룩북 (THE ART OF CURL. 클릭) ----
 const overview = createOverview({
   curls, root: $("overview"), list: $("overview-list"), openBtn: $("overview-open"), closeBtn: $("overview-close"),
-  app, reducedMotion,
+  app: $("shell"), reducedMotion,
   onOpen: syncRunning,
   onClose: syncRunning,
   onPick: (id) => controller.select(id),
@@ -195,14 +195,54 @@ onLangChange(() => {
   controller.renderContent(controller.selectedId);
   overview.render();
   viewer.relabel();
+  permView.render();
+  pages.moveIndicator(false);
   moveIndicator(controller.selectedId, false);
 });
 
-intro();
-initScene();
+// ---- 01. 펌 메뉴 화면 + 상위 페이지 전환 ----
+const permView = createPermMenuView({ root: $("view-perm"), list: $("perm-list"), reducedMotion });
+permView.render();
+
+let sceneStarted = false, introPending = false;
+const pages = createPageController({
+  views: { perm: $("view-perm"), curl: $("view-curl") },
+  navButtons: [...document.querySelectorAll(".pagenav-btn")],
+  indicator: $("pagenav-indicator"),
+  reducedMotion,
+  onBeforeLeave: (from) => {
+    if (from !== "curl") return;
+    // 실행 중인 컬 전환·드래그를 정리하고 렌더 루프 중단(선택 컬은 controller에 그대로 유지)
+    controller.settle();
+    gsap.set(els.panel, { x: 0 });
+    scene?.releaseDrag();
+    scene?.setRunning(false);
+  },
+  onEnter: (page) => {
+    if (page !== "curl") { syncRunning(); return; }
+    moveIndicator(controller.selectedId, false);
+    if (!sceneStarted) { sceneStarted = true; initScene(); return; }   // 첫 진입: NATURAL + 핀셋 등장
+    syncRunning();
+    scene?.requestRender();
+    if (introPending && scene) { introPending = false; scene.intro(); }
+  },
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go]");
+  if (b) pages.show(b.dataset.go);
+});
+pages.init();
+
+// 첫 화면: 메뉴 reveal(약 550ms). 하단 내비게이션은 마지막에 정착
+permView.reveal();
+if (!reducedMotion) gsap.fromTo(".pagenav", { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.25, delay: 0.3, ease: "power2.out", clearProps: "transform" });
+setTimeout(() => gsap.set(".pagenav", { opacity: 1 }), 1200);
+
+// 메뉴를 읽는 동안 3D 모듈을 여유 시간에 미리 받아 둔다(장면 생성·렌더링은 컬 화면 진입 시)
+(window.requestIdleCallback || ((fn) => setTimeout(fn, 600)))(() => import("./scene/createScene.js").catch(() => {}));
 
 // 디버그·QA용
-window.__ddyou = { controller, overview, viewer, gsap, get scene() { return scene; } };
+window.__ddyou = { controller, overview, viewer, pages, permView, gsap, get scene() { return scene; } };
 
 // ---- 오프라인(서비스워커) — 프로덕션 빌드 + HTTPS/localhost에서만 ----
 if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureContext) {

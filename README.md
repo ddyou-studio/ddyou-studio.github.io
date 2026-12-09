@@ -1,6 +1,11 @@
-# DDYOU — LASH CURL DESIGN (iPad 세로형 상담 안내판)
+# DDYOU — LASH PERM MENU + CURL DESIGN (iPad 세로형 상담 안내판)
 
-매장 상담 중 iPad로 3가지 속눈썹 펌 컬(NATURAL / ROUND / LIFT)을 비교하는 인터랙티브 안내판입니다.
+매장 상담 중 iPad로 보는 두 화면짜리 인터랙티브 안내판입니다.
+
+- **01. LASH PERM MENU** (첫 화면): 4가지 속눈썹펌 메뉴(기본펌 / 마스카라펌 / 케라틴펌 / 마스카라+케라틴 믹스펌)와 설명 원문
+- **02. CURL DESIGN**: 3가지 컬(NATURAL / ROUND / LIFT)을 3D 핀셋·사진으로 비교
+
+두 화면은 서로 다른 선택 기준입니다. 펌과 컬을 자동으로 연결하지 않으며, 실제 조합은 시술자가 상담으로 안내합니다.
 HTML + CSS + ES Modules + Three.js(0.187) + GSAP(3.15) + Vite(8). 외부 CDN 없이 모든 런타임·폰트를 번들합니다.
 
 ## 실행
@@ -39,6 +44,10 @@ npm run images    # (사진 교체 시) 원본 → public/assets/images WebP 복
 ## 구조
 
 ```
+src/data/permMenus.js             펌 메뉴 4종 원문 (메뉴 화면의 단일 데이터 소스)
+src/views/permMenuView.js         메뉴 화면 렌더링 + 첫 진입 reveal
+src/interaction/pageController.js 상위 페이지 상태(01/02), 화면 전환, 뒤로 가기
+src/styles/perm-menu.css          메뉴 화면 레이아웃(에디토리얼 인덱스)
 src/data/curls.js                 컬 문구·사진 (단일 데이터 소스)
 src/scene/curvePresets.js         3가지 곡선 데이터 (3D·탭 아이콘·대체 SVG 공용)
 src/scene/createLash.js           가변 반경 튜브 속눈썹 (같은 샘플 수 → morph)
@@ -53,7 +62,7 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 ## 디버그
 
 - `?fallback` — WebGL 대신 SVG 대체 화면 강제 (예: `http://localhost:4180/?fallback`)
-- 콘솔 `window.__ddyou.controller.select('round')`
+- 콘솔 `window.__ddyou.controller.select('round')`, `window.__ddyou.pages.show('curl')`
 
 ## 업데이트 (2026-12-03)
 - 핀셋 레이어: 핀셋을 속눈썹보다 카메라 쪽(Z +0.09)에 배치해 앞쪽 암이 항상 속눈썹 위에 보이도록 수정 (`src/scene/createScene.js`의 `TWEEZER_Z`).
@@ -102,3 +111,26 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 
 ## 업데이트 7 (2026-12-03)
 - 휴대폰 등 폭 700px 이하: 언어 전환을 로고 위 한 줄(오른쪽 정렬)로 옮겨 로고와 겹치지 않게 함. 360·390·430·593px 폭에서 확인.
+
+## 업데이트 8 (2026-12-09) — 펌 메뉴 화면 추가
+
+추가 지시서(`DDYOU_iPad_Lash_Menu_Page_Addendum.md`)를 기존 프로젝트에 통합했습니다.
+
+**화면 흐름**
+- 처음 열거나 새로고침하면 항상 **01 펌 메뉴** 화면이 뜹니다(별도 시작 화면 없음).
+- 메뉴 화면의 `컬 디자인 보기 →` 또는 하단 `02 CURL DESIGN`을 누르면 컬 화면으로 갑니다. 펌을 먼저 고를 필요는 없습니다.
+- 컬 화면에 처음 들어가면 NATURAL CURL과 핀셋 등장 모션이 나옵니다. 메뉴로 돌아갔다 다시 오면 마지막으로 보던 컬이 유지됩니다(새로고침하면 초기화).
+- 하단 `01 PERM MENU / 02 CURL DESIGN`은 두 화면 공통 내비게이션입니다(활성 페이지에 얇은 블루 언더라인, `aria-current="page"`). 컬 선택 탭은 그 위에 그대로 있습니다.
+- 브라우저 뒤로 가기: 컬 화면에서 뒤로 가면 메뉴로 돌아옵니다. 컬 탭 변경은 히스토리에 쌓이지 않습니다.
+- 메뉴 화면에서는 3D(WebGL)를 그리지 않습니다. 3D 모듈은 메뉴를 보는 동안 여유 시간에 받아 두고, 장면은 컬 화면 첫 진입 때 1번만 만듭니다.
+
+**메뉴 문구 수정 방법**
+- `src/data/permMenus.js` 한 파일만 고치면 됩니다. `nameKo`·`description`이 원문, `nameEn`은 영문 보조 라벨(디자인 제안, 공식명 아님), `i18n`은 일·영·중 번역 초안입니다.
+- 04처럼 긴 메뉴명의 줄바꿈 위치는 `nameKoLines`로 지정합니다(표시용, 원문 명칭은 그대로).
+
+**레이아웃**: 834px 기준 번호 열 / 제목 열(약 27%) / 본문 열의 3열 에디토리얼 인덱스. 폭 620px 이하에서는 제목 아래에 설명을 쌓는 구조로 바뀝니다. 메뉴 사진은 제공된 것이 없어 타이포그래피만으로 구성했습니다(컬 사진을 펌 결과처럼 쓰지 않음).
+
+**서비스워커**: 페이지(HTML)는 이제 네트워크 우선이라, 배포 직후 예전 화면이 남는 문제가 줄어듭니다(오프라인이면 캐시 사용).
+
+**변경 파일**: `index.html`, `src/main.js`, `src/i18n.js`, `src/interaction/curlController.js`(settle 추가), `src/styles/layout.css`, `vite.config.js`, 신규 `src/data/permMenus.js`, `src/views/permMenuView.js`, `src/interaction/pageController.js`, `src/styles/perm-menu.css`.
+스크린샷: `docs/screenshots/2026-12-09/`.

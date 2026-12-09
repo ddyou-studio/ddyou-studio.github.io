@@ -11,23 +11,44 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/brand/favicon-64.png" />
   <link rel="apple-touch-icon" href="./assets/brand/icon-180.png" />
-  <title>DDYOU — The Art of Curl.</title>
+  <title>DDYOU — Lash Perm Menu &amp; The Art of Curl</title>
 </head>
 <body>
-  <div class="app" id="app" data-intro="pending">
+  <div class="shell" id="shell">
+  <!-- 01. LASH PERM MENU (최초 진입 화면) — 메뉴 내용은 src/data/permMenus.js에서 생성 -->
+  <section class="view view-perm" id="view-perm" data-page="perm" aria-labelledby="perm-title">
+    <div class="perm">
+      <header class="brand">
+        <div class="logo" aria-label="DDYOU" data-temp-asset="wordmark">DDYOU</div>
+        <div class="lang" data-lang-switch role="group" aria-label="언어 선택"></div>
+      </header>
+      <div class="perm-titles" data-fade>
+        <h1 class="perm-title" id="perm-title" tabindex="-1" lang="en">LASH PERM MENU</h1>
+        <p class="perm-sub" data-i18n="permSub">속눈썹펌 메뉴</p>
+      </div>
+      <ol class="perm-list" id="perm-list" data-fade aria-label="속눈썹펌 메뉴 4종"></ol>
+      <div class="perm-cta" data-fade>
+        <button type="button" class="perm-next" id="perm-next" data-go="curl"><span data-i18n="permCta">컬 디자인 보기</span><span class="perm-next-arrow" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. CURL DESIGN (기존 컬 안내 화면) -->
+  <section class="view view-curl" id="view-curl" data-page="curl" hidden inert>
+  <div class="app" id="app" data-intro="done">
     <header class="brand">
       <!-- 임시 텍스트 워드마크: 공식 로고 파일 제공 시 public/assets/brand/logo.svg로 교체 -->
       <div class="logo" aria-label="DDYOU" data-temp-asset="wordmark">DDYOU</div>
-      <div class="lang" id="lang" role="group" aria-label="언어 선택"></div>
-      <h1 class="title"><button type="button" class="title-btn" id="overview-open" aria-haspopup="dialog" aria-controls="overview"><span class="title-text">The Art of Curl</span><span class="title-hint" data-i18n="lookbook">컬 룩북</span></button></h1>
+      <div class="lang" id="lang" data-lang-switch role="group" aria-label="언어 선택" data-fade></div>
+      <h1 class="title" id="curl-title" tabindex="-1" data-fade><button type="button" class="title-btn" id="overview-open" aria-haspopup="dialog" aria-controls="overview"><span class="title-text">The Art of Curl</span><span class="title-hint" data-i18n="lookbook">컬 룩북</span></button></h1>
     </header>
 
-    <section class="stage" id="stage" data-i18n-aria="stage" aria-label="속눈썹 컬 형태 3D 도식. 손가락으로 끌면 조금 돌려 볼 수 있습니다.">
+    <section class="stage" id="stage" data-fade data-i18n-aria="stage" aria-label="속눈썹 컬 형태 3D 도식. 손가락으로 끌면 조금 돌려 볼 수 있습니다.">
       <div class="stage-canvas" id="stage-canvas"></div>
       <div class="stage-fallback" id="stage-fallback" hidden></div>
     </section>
 
-    <section class="panel" id="curl-panel" role="tabpanel" aria-labelledby="tab-natural">
+    <section class="panel" id="curl-panel" data-fade role="tabpanel" aria-labelledby="tab-natural">
       <div class="info" id="info" aria-live="polite" aria-atomic="true">
         <p class="info-index" id="info-index">01</p>
         <h2 class="info-en" id="info-en">NATURAL CURL</h2>
@@ -46,10 +67,21 @@
       </div>
     </section>
 
-    <nav class="tabs" data-i18n-aria="nav" aria-label="컬 선택">
+    <nav class="tabs" data-fade data-i18n-aria="nav" aria-label="컬 선택">
       <div class="tablist" role="tablist" id="tablist" data-i18n-aria="tablist" aria-label="속눈썹 펌 컬 선택"></div>
       <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
     </nav>
+  </div>
+  </section>
+
+  <!-- 공통 페이지 내비게이션 (두 화면 최하단) -->
+  <nav class="pagenav" id="pagenav" data-i18n-aria="pageNav" aria-label="안내 페이지">
+    <div class="pagenav-list">
+      <button type="button" class="pagenav-btn" data-go="perm" aria-current="page" lang="en"><span class="pagenav-num">01</span>PERM MENU</button>
+      <button type="button" class="pagenav-btn" data-go="curl" lang="en"><span class="pagenav-num">02</span>CURL DESIGN</button>
+      <span class="pagenav-indicator" id="pagenav-indicator" aria-hidden="true"></span>
+    </div>
+  </nav>
   </div>
 
   <!-- 컬 룩북: 3가지 컬을 한 페이지에 정리 (내용은 src/data/curls.js에서 생성) -->
