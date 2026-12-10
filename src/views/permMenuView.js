@@ -45,7 +45,7 @@ export function createPermMenuView({ root, list, reducedMotion }) {
   }
 
   // ---- 섹션 하이라이트 ----
-  // 마우스: 올린 행에 그라데이션(커서를 따라 빛이 이동). 터치(iPad): 행을 탭하면 강조, 다시 탭하거나 바깥을 탭하면 해제.
+  // 마우스: 올린 행에 그라데이션(커서를 따라 빛이 이동). 터치(iPad): 행을 탭하면 탭한 위치에서 빛이 번지며 강조, 다시 탭하거나 바깥을 탭하면 해제.
   let lit = null;
   function light(row) {
     if (row === lit) return;
@@ -65,14 +65,24 @@ export function createPermMenuView({ root, list, reducedMotion }) {
     if (row) { track(row, e); light(row); }
   });
   list.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") light(null); });
-  list.addEventListener("click", (e) => {
-    if (e.pointerType === "mouse" || window.getSelection()?.toString()) return;   // 마우스는 hover로 처리, 글자 선택 중이면 무시
-    const row = e.target.closest(".perm-row");
-    if (!row) return;
-    track(row, e);
-    light(row === lit ? null : row);
+  // 터치·펜: click 이벤트의 pointerType은 브라우저마다 다르게 보고되므로(iPad Safari는 탭도 "mouse"로 보고될 수 있음)
+  // pointerdown→pointerup을 직접 보고 "거의 움직이지 않은 짧은 탭"만 강조 토글로 처리한다. 스크롤(pointercancel)은 무시.
+  let down = null;
+  root.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
   });
-  root.addEventListener("click", (e) => { if (lit && e.pointerType !== "mouse" && !e.target.closest(".perm-row")) light(null); });
+  root.addEventListener("pointercancel", () => { down = null; });
+  root.addEventListener("pointerup", (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const tap = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < 600;
+    down = null;
+    if (!tap || window.getSelection()?.toString()) return;          // 글자 선택 중이면 무시
+    if (e.target.closest(".lang")) return;                          // 언어 전환은 강조와 무관
+    const row = e.target.closest(".perm-row");
+    if (row) { track(row, e); light(row === lit ? null : row); }   // 같은 행을 다시 탭하면 해제
+    else light(null);                                               // 바깥을 탭하면 해제
+  });
 
   return { render, reveal, clearHighlight: () => light(null) };
 }
