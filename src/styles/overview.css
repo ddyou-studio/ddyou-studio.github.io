@@ -32,10 +32,11 @@
 
 .ov-list {
   list-style: none; margin: clamp(20px, 3vh, 40px) 0 0; padding: 0;
-  flex: 1; min-height: 0;
-  display: grid; grid-template-rows: repeat(3, 1fr);
+  /* 남는 높이는 세 항목이 고르게 나누되, 각 항목은 내용보다 작아지지 않는다(작으면 룩북 전체가 스크롤) */
+  flex: 1 0 auto;
+  display: grid; grid-template-rows: repeat(3, minmax(min-content, 1fr));
 }
-.ov-item { border-top: 1px solid var(--color-accent-line); min-height: 0; }
+.ov-item { border-top: 1px solid var(--color-accent-line); }
 .ov-item:last-child { border-bottom: 1px solid var(--color-accent-line); }
 
 .ov-card {
@@ -84,8 +85,8 @@
 
 /* 폭이 좁으면 텍스트 위, 사진 아래 */
 @media (max-width: 700px) {
-  .ov-card { grid-template-columns: 1fr; }
-  .ov-photos { justify-content: start; }
+  .ov-card { grid-template-columns: 1fr; gap: 18px; }
+  .ov-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
 }
 @media (max-height: 900px) {
   .ov-list { grid-template-rows: none; }
