@@ -159,6 +159,6 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
    - `service`: 시술 ID / `color`: 디자인·꼬리 아이라인만 `brown`, `black`
    - `consent`: `unknown`, `public`(웹 공개), `store-only`, `no`
    - `retouch`: `unknown`, `none`, `crop-only`, `edited`
-   - `status`: `review`, `approved`, `hidden` / `featured`: 아무 글자나 적으면 맨 앞에 표시
+   - `status`: `review`, `approved`, `hidden` / `featured`: `y`는 맨 앞, `last`는 맨 뒤에 표시
 4. `npm run dev` 후 이 PC에서 `http://localhost:5180`을 열면 승인 전 사진까지 미리 볼 수 있다. 다른 기기에는 공개 데이터만 보인다.
-5. `npm run content:build` → 시술이 승인됐고, 공개 동의와 보정 확인까지 끝난 사진만 `public/assets/cases`로 나간다. 규칙을 어긴 행이 있으면 중단된다. 영상은 아직 내보내지 않는다.
+5. `npm run content:build` → 시술이 승인됐고, 공개 동의를 받은 사진만(`edited` 제외) `public/assets/cases`로 나간다. 규칙을 어긴 행이 있으면 중단된다. 영상은 아직 내보내지 않는다.

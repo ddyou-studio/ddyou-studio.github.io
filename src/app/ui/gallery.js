@@ -1,5 +1,5 @@
 // 사례 모음: 보기 방식·컬러 필터 + 원본 비율 배치 + 더 보기. 시술 상세와 룩북이 함께 쓴다.
-import { getCases, getTypes, getOptions, serviceName } from "../../content/repository.js";
+import { getCases, getTypes, getColorFilters, serviceName } from "../../content/repository.js";
 import { esc, morph } from "./dom.js";
 import { openLightbox } from "./lightbox.js";
 import { sync, toggleTray } from "./tray.js";
@@ -25,10 +25,10 @@ export function createGallery(root, { onChange } = {}) {
   }
   function head() {
     const ts = getTypes(q), chip = (g, id, name, c) => `<button type="button" class="chip" data-g="${g}" data-v="${esc(id)}" aria-pressed="${(q[g] || "") === id}">${esc(name)}${c === undefined ? "" : ` <span>${c}</span>`}</button>`;
-    bar.innerHTML = getOptions(svc).map((o) => `<div role="group" aria-label="${esc(o.title.ko)}">${chip("color", "", `${o.title.ko} 전체`)}${o.values.map((v) => chip("color", v.id, v.title.ko)).join("")}</div>`).join("")
+    bar.innerHTML = getColorFilters(svc).map((o) => `<div role="group" aria-label="${esc(o.title.ko)}">${chip("color", "", `${o.title.ko} 전체`)}${o.values.map((v) => chip("color", v.id, v.title.ko)).join("")}</div>`).join("")
       + (ts.length > 1 ? `<div role="group" aria-label="보기 방식">${ts.map((t) => chip("type", t.id, t.name, t.n)).join("")}</div>` : "");
   }
-  const draw = () => { list = getCases(q); head(); grid(); };
+  const draw = () => { list = getCases(q); head(); grid(); const on = bar.querySelector('[data-g="type"][aria-pressed="true"]'); if (on) on.parentElement.scrollLeft = on.offsetLeft - 40; };
   root.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
     if (d.g) {
@@ -42,7 +42,7 @@ export function createGallery(root, { onChange } = {}) {
   cols.addEventListener("pointerover", vid("play")); cols.addEventListener("pointerout", vid("pause"));
   const ro = new ResizeObserver(() => { if (k && list.length && count() !== k) grid(); }); ro.observe(root);
   return {
-    set(next, service = null) { q = { type: "", color: "", ...next }; svc = service; if (q.color && !getOptions(svc).length) q.color = ""; n = PAGE; draw(); },
+    set(next, service = null) { q = { type: "", color: "", ...next }; svc = service; if (q.color && !getColorFilters(svc).length) q.color = ""; n = PAGE; draw(); },
     destroy: () => ro.disconnect(),
   };
 }

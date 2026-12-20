@@ -25,7 +25,7 @@ export function saveCases({ ids, set }) {
     if (!ids.includes(r.caseId)) return r;
     const n = { ...r, ...set };
     if (!cat.services.find((s) => s.id === n.service)?.optionGroupIds.includes("eyeliner-color")) n.color = "";
-    const ready = n.consent === "public" && ["none", "crop-only"].includes(n.retouch);
+    const ready = n.consent === "public" && n.retouch !== "edited";
     if (n.status === "approved" && !ready) { if (set.status === "approved") { skipped.push(r.caseId); return r; } n.status = "review"; }   // 조건이 깨지면 승인도 풀린다
     return n;
   });
@@ -38,7 +38,7 @@ export function saveService({ id, name, text, nameConfirmed, approved }) {
   if (!s) throw new Error("없는 시술이에요.");
   name = String(name ?? "").trim(); text = String(text ?? "").trim();
   if (!name) throw new Error("시술 이름을 적어 주세요.");
-  if (approved && (!nameConfirmed || !text)) throw new Error("공개하려면 이름 확정과 설명이 필요해요.");
+  if (approved && !nameConfirmed) throw new Error("공개하려면 이름을 먼저 확정해 주세요.");
   s.title = { ...s.title, ko: name }; s.description = text ? { ...(s.description || {}), ko: text } : null;
   s.nameConfirmed = !!nameConfirmed; s.status = approved ? "approved" : "draft"; s.visibility = approved ? "public" : "internal-preview"; if (nameConfirmed) delete s.holdReason;
   backup(SV); fs.writeFileSync(SV, JSON.stringify(all, null, 2)); return load();

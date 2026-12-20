@@ -256,6 +256,7 @@ body:has(.con):has(.tray:not([hidden])) .con-body { padding-bottom: 92px; }
   .top nav a { padding: 0 8px; font-size: 15px; }
   .mark { font-size: 20px; letter-spacing: 0.14em; }
   .dock { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 22px; }
+  .dock:has(button:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dock button { min-height: 78px; padding: 2px; font-size: 14px; border-radius: 18px; }
   .dock img { width: 48px; height: 48px; }
   .hero-in { height: auto; min-height: calc(100svh - var(--bar)); grid-template-rows: auto auto auto; }

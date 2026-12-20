@@ -23,6 +23,8 @@ export function getServices(categoryId) {
   });
 }
 export const getOptions = (s) => db.options.filter((o) => s?.optionGroupIds.includes(o.id));
+// 컬러로 분류된 사진이 하나도 없으면 공개본에서는 눌러도 빈 필터를 만들지 않는다
+export const getColorFilters = (s) => (preview || db.cases.some((c) => c.serviceId === s?.id && c.color) ? getOptions(s) : []);
 
 const url = (c, w) => `${media}${c.id}-${w}.webp`;
 const shape = (c) => ({ ...c, thumb: c.kind === "video" ? "" : url(c, 480), full: c.kind === "video" ? `${media}${c.id}.mp4` : url(c, 1400) });
@@ -32,11 +34,11 @@ const matchType = (c, t) => !t || (t === "combined" ? c.layout === "combined" : 
 export function getCases({ category, service, color, type } = {}) {
   const hit = db.cases.filter((c) => (!category || c.categoryId === category) && (!service || c.serviceId === service) && (!color || c.color === color) && matchType(c, type));
   // 대표 사례 다음에 전후 사진과 시술 컷을 번갈아 배치해 첫 화면부터 다양하게 보이게 한다
-  const out = hit.filter((c) => c.featured), rest = hit.filter((c) => !c.featured);
+  const out = hit.filter((c) => c.featured), rest = hit.filter((c) => !c.featured && !c.last);
   const a = rest.filter((c) => c.layout === "combined"), b = rest.filter((c) => c.layout !== "combined");
   const step = a.length ? Math.max(1, Math.round(b.length / a.length)) : 1;
   while (a.length) out.push(a.shift(), ...b.splice(0, step));
-  return [...out, ...b].map(shape);
+  return [...out, ...b, ...hit.filter((c) => c.last)].map(shape);
 }
 // 실제로 사진이 있는 보기 방식만 만든다
 export function getTypes(q) {

@@ -1,5 +1,5 @@
 // 매장 상담: 부위 → 시술 → 큰 사진을 넘기며 설명 → 비교함. 고객 정보는 받지도 저장하지도 않는다.
-import { getCategories, getCategory, getServices, getCases, getOptions, getTypes, serviceName, isPreview } from "../../content/repository.js";
+import { getCategories, getCategory, getServices, getCases, getColorFilters, getTypes, serviceName, isPreview } from "../../content/repository.js";
 import { esc, icon3d, I, still } from "../ui/dom.js";
 import { openLightbox } from "../ui/lightbox.js";
 import { clearTray, sync, toggleTray } from "../ui/tray.js";
@@ -22,7 +22,7 @@ export function consult(root, r) {
   }
   function draw() {
     const ss = getServices(cat), s = ss.find((v) => v.id === svc && !v.held); if (!s) svc = "";
-    const ops = getOptions(s); if (!ops.length) color = "";
+    const ops = getColorFilters(s); if (!ops.length) color = "";
     const base = { category: cat, service: svc, color }, types = getTypes(base); if (!types.some((t) => t.id === type)) type = "";
     const name = getCategory(cat).name, chip = (k, v, n, on, c) => `<button type="button" class="chip" data-${k}="${esc(v)}" aria-pressed="${on}">${esc(n)}${c === undefined ? "" : ` <span>${c}</span>`}</button>`;
     list = getCases({ ...base, type }); at = 0; $("h1").textContent = name;

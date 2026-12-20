@@ -27,6 +27,6 @@ export function validate(cat, rows) {
     for (const [k, a] of Object.entries(ALLOWED)) if (!a.includes(r[k])) err.push(`${at}: ${k} 값 "${r[k]}" (가능: ${a.filter(Boolean).join(", ")})`);
     if (r.color && !sv.get(r.service)?.optionGroupIds.includes("eyeliner-color")) err.push(`${at}: 컬러를 고를 수 없는 시술에 컬러가 지정됨`);
     if (r.status === "approved" && r.consent !== "public") err.push(`${at}: 공개 동의 없이 승인됨`);
-    if (r.status === "approved" && !["none", "crop-only"].includes(r.retouch)) err.push(`${at}: 보정 여부 확인 없이 승인됨`); }
+    if (r.status === "approved" && r.retouch === "edited") err.push(`${at}: 보정된 사진이 실제 사례로 승인됨`); }
   return err;
 }
