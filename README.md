@@ -145,3 +145,20 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 - 원인: 컬 룩북 목록이 화면 높이를 3등분해 각 항목 높이를 고정(`min-height: 0`)했기 때문에, 휴대폰처럼 좁아서 내용이 길어지는 화면에서 항목끼리 겹쳤습니다.
 - 수정: 각 항목은 내용 높이보다 작아지지 않고(`minmax(min-content, 1fr)`), 남는 높이가 있을 때만 고르게 나눕니다. 화면보다 길면 룩북이 스크롤됩니다. 휴대폰에서는 정면·측면 사진이 화면 폭을 꽉 채웁니다.
 - 전체 점검: 메뉴·컬·룩북·사진 뷰어 4개 화면을 15개 뷰포트(320×568 ~ 1600×1000)에서 겹침·잘림·가로 스크롤 자동 검사 → 모두 통과.
+
+## 업데이트 10 (2026-12-20) — 새 메인, 시술 룩북, 상담 모드 (미배포)
+- 첫 화면이 새 메인(`src/app/`)으로 바뀌었고, 기존 속눈썹 앱(`src/lash/main.js`)은 `#/treatments/lash`에서 그대로 열린다. 컬 화면으로 바로 가기: `#/treatments/lash/curl`
+- 주소: `#/`, `#/treatments/{부위}?service=…`, `#/lookbook?category=…`, `#/consultation/{부위}`
+- 3D 조형물 6종은 `scripts/icons3d/scene.js`에서 만들고 `npm run icons3d`로 다시 굽는다. 화면에서는 이미지로만 돈다.
+
+### 사례 사진 등록과 승인
+검수 자료는 저장소 밖 `DDYOU_REVIEW`에만 있다.
+1. 사진을 `룩북 관련 이미지모음`의 시술 폴더에 넣는다. 폴더와 시술의 연결은 `scripts/content/folder-map.json`.
+2. `npm run content:sync` → `cases.csv`에 행이 추가된다. 이미 적은 내용은 유지된다.
+3. `cases.csv`를 채운다.
+   - `service`: 시술 ID / `color`: 디자인·꼬리 아이라인만 `brown`, `black`
+   - `consent`: `unknown`, `public`(웹 공개), `store-only`, `no`
+   - `retouch`: `unknown`, `none`, `crop-only`, `edited`
+   - `status`: `review`, `approved`, `hidden` / `featured`: 아무 글자나 적으면 맨 앞에 표시
+4. `npm run dev` 후 이 PC에서 `http://localhost:5180`을 열면 승인 전 사진까지 미리 볼 수 있다. 다른 기기에는 공개 데이터만 보인다.
+5. `npm run content:build` → 시술이 승인됐고, 공개 동의와 보정 확인까지 끝난 사진만 `public/assets/cases`로 나간다. 규칙을 어긴 행이 있으면 중단된다. 영상은 아직 내보내지 않는다.

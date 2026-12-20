@@ -1,0 +1,11 @@
+{
+  "source": "룩북 관련 이미지모음",
+  "folders": {
+    "0_디디유 입술 톤업": { "category": "lip", "service": "lip-tone-up" },
+    "3_립컬러": { "category": "lip", "service": "lip-tone-up" },
+    "1_남자눈썹": { "category": "brow", "service": "", "tags": "남자 눈썹" },
+    "4_섀도우브로우": { "category": "brow", "service": "brow-shadow" },
+    "5_콤보브로우": { "category": "brow", "service": "brow-combo" },
+    "2_디자인아이라인": { "category": "eyeliner", "service": "eyeliner-design" }
+  }
+}

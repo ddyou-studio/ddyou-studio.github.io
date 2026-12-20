@@ -19,6 +19,13 @@
   --color-accent-soft: rgba(153, 205, 236, 0.22);  /* blue400 투명 — 배경·선택 표시용 */
   --color-accent-line: rgba(96, 143, 173, 0.32);   /* blue600 투명 — 테두리 */
 
+  /* 새 사이트(룩북)에서 쓰는 보조 색 */
+  --color-sky: #D3E8F5;                            /* accent를 밝게 푼 면 */
+  --color-control: #8A9096;                        /* 버튼·필터 테두리(배경 대비 3:1) */
+  --color-veil: rgba(243, 244, 245, 0.86);
+  --color-glass: rgba(255, 255, 255, 0.5);
+  --color-shade: rgba(20, 30, 40, 0.2);
+
   --font-en: "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-logo: "Noto Serif KR", "Times New Roman", serif;
   --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;

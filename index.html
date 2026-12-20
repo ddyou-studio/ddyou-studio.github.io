@@ -7,18 +7,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="DDYOU Curl" />
+  <meta name="apple-mobile-web-app-title" content="DDYOU" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/brand/favicon-64.png" />
   <link rel="apple-touch-icon" href="./assets/brand/icon-180.png" />
-  <title>DDYOU — Lash Perm Menu &amp; The Art of Curl</title>
+  <title>DDYOU</title>
 </head>
 <body>
+  <!-- 새 사이트: 메인, 시술, 룩북, 상담 (src/app) -->
+  <div id="site">
+    <p class="pv" id="pv" hidden>내부 미리보기입니다. 승인 전 사진은 이 PC에서만 보입니다.</p>
+    <header class="top"><div class="wrap"><a class="mark" href="#/" aria-label="DDYOU 홈">DDYOU</a><nav aria-label="주요 메뉴"><a href="#/" data-scroll data-n="treatments">시술</a><a href="#/lookbook" data-n="lookbook">룩북</a><a href="#/consultation" data-n="consultation">상담 모드</a></nav></div></header>
+    <main id="page"></main>
+    <footer class="foot"><div class="wrap"><p class="mark" lang="en">DDYOU</p><nav aria-label="하단 메뉴"><a href="#/lookbook">룩북</a><a href="#/treatments/lash">속눈썹펌 메뉴</a><a href="#/consultation">상담 모드</a></nav></div></footer>
+  </div>
+
+  <!-- 기존 속눈썹펌 앱 (src/lash): 구조와 문구 그대로 -->
+  <div id="lash-root" hidden>
   <div class="shell" id="shell">
   <!-- 01. LASH PERM MENU (최초 진입 화면) — 메뉴 내용은 src/data/permMenus.js에서 생성 -->
   <section class="view view-perm" id="view-perm" data-page="perm" aria-labelledby="perm-title">
     <div class="perm">
       <header class="brand">
+        <a class="lash-home" href="#/">홈</a>
         <div class="logo" aria-label="DDYOU" data-temp-asset="wordmark">DDYOU</div>
         <div class="lang" data-lang-switch role="group" aria-label="언어 선택"></div>
       </header>
@@ -34,6 +45,7 @@
   <section class="view view-curl" id="view-curl" data-page="curl" hidden inert>
   <div class="app" id="app" data-intro="done">
     <header class="brand">
+        <a class="lash-home" href="#/">홈</a>
       <!-- 임시 텍스트 워드마크: 공식 로고 파일 제공 시 public/assets/brand/logo.svg로 교체 -->
       <div class="logo" aria-label="DDYOU" data-temp-asset="wordmark">DDYOU</div>
       <div class="lang" id="lang" data-lang-switch role="group" aria-label="언어 선택" data-fade></div>
@@ -92,7 +104,8 @@
     </header>
     <ol class="ov-list" id="overview-list"></ol>
   </section>
+  </div>
   <noscript><p style="padding:24px">이 안내판은 JavaScript가 필요합니다.</p></noscript>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/app/main.js"></script>
 </body>
 </html>

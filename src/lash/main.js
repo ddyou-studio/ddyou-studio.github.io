@@ -1,24 +1,22 @@
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
-import "pretendard/dist/web/variable/pretendardvariable.css";
-import "@fontsource/noto-serif-kr/latin-500.css";
-import "./styles/tokens.css";
-import "./styles/layout.css";
-import "./styles/motion.css";
-import "./styles/overview.css";
-import "./styles/perm-menu.css";
+// Pretendard·Noto Serif·토큰은 src/app/main.js에서 한 번만 불러온다
+import "../styles/layout.css";
+import "../styles/motion.css";
+import "../styles/overview.css";
+import "../styles/perm-menu.css";
 import { gsap } from "gsap";
-import { curls, loc } from "./data/curls.js";
-import { LANGS, getLang, setLang, onLangChange, t } from "./i18n.js";
-import { PRESET_IDS } from "./scene/curvePresets.js";
-import { curlSvg } from "./fallback/renderCurlSilhouette.js";
-import { createCurlController } from "./interaction/curlController.js";
-import { bindSwipe, bindStageDrag } from "./interaction/gestures.js";
-import { createOverview } from "./overview.js";
-import { createViewer } from "./viewer.js";
-import { createPermMenuView } from "./views/permMenuView.js";
-import { createPageController } from "./interaction/pageController.js";
+import { curls, loc } from "../data/curls.js";
+import { LANGS, getLang, setLang, onLangChange, t } from "../i18n.js";
+import { PRESET_IDS } from "../scene/curvePresets.js";
+import { curlSvg } from "../fallback/renderCurlSilhouette.js";
+import { createCurlController } from "../interaction/curlController.js";
+import { bindSwipe, bindStageDrag } from "../interaction/gestures.js";
+import { createOverview } from "../overview.js";
+import { createViewer } from "../viewer.js";
+import { createPermMenuView } from "../views/permMenuView.js";
+import { createPageController } from "../interaction/pageController.js";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
@@ -158,7 +156,7 @@ function useFallback(reason) {
 
 async function initScene() {
   const params = new URLSearchParams(location.search);
-  const { createScene, webglAvailable } = await import("./scene/createScene.js");
+  const { createScene, webglAvailable } = await import("../scene/createScene.js");
   if (params.has("fallback") || !webglAvailable()) return useFallback("WebGL 미지원 또는 ?fallback");
   try {
     scene = createScene($("stage-canvas"), { initialPreset: curls.find((c) => c.id === controller.selectedId).curvePreset, reducedMotion });
@@ -175,7 +173,8 @@ async function initScene() {
 }
 
 // 3D는 화면이 가려진 동안(메뉴 화면, 백그라운드, 룩북, 사진 뷰어) 멈춘다 — 메뉴 화면에서는 WebGL을 그리지 않음
-function syncRunning() { scene?.setRunning(pages.page === "curl" && !document.hidden && !overview.isOpen && !viewer.isOpen); }
+let active = true;                   // 새 사이트의 다른 화면에 있으면 false → 3D 정지
+function syncRunning() { scene?.setRunning(active && pages.page === "curl" && !document.hidden && !overview.isOpen && !viewer.isOpen); }
 
 // ---- 컬 룩북 (THE ART OF CURL. 클릭) ----
 const overview = createOverview({
@@ -242,12 +241,23 @@ setTimeout(() => gsap.set(".pagenav", { opacity: 1 }), 1200);
 if (!reducedMotion) gsap.to(".pagenav-arrow", { x: 4, duration: 0.32, ease: "sine.inOut", yoyo: true, repeat: 3, delay: 1.1 });
 
 // 메뉴를 읽는 동안 3D 모듈을 여유 시간에 미리 받아 둔다(장면 생성·렌더링은 컬 화면 진입 시)
-(window.requestIdleCallback || ((fn) => setTimeout(fn, 600)))(() => import("./scene/createScene.js").catch(() => {}));
+(window.requestIdleCallback || ((fn) => setTimeout(fn, 600)))(() => import("../scene/createScene.js").catch(() => {}));
 
 // 디버그·QA용
 window.__ddyou = { controller, overview, viewer, pages, permView, gsap, get scene() { return scene; } };
 
-// ---- 오프라인(서비스워커) — 프로덕션 빌드 + HTTPS/localhost에서만 ----
-if (import.meta.env.PROD && "serviceWorker" in navigator && window.isSecureContext) {
-  window.addEventListener("load", () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((e) => console.warn("SW 등록 실패", e)));
-}
+// ---- 새 사이트(src/app)와의 연결: 들어올 때 다시 맞추고, 나갈 때 3D와 열린 창을 정리한다 ----
+export const lash = {
+  enter(page) {
+    active = true;
+    if (page) pages.show(page);
+    pages.moveIndicator(false); moveIndicator(controller.selectedId, false);
+    syncRunning(); scene?.requestRender();
+    document.documentElement.lang = LANGS.find((l) => l.id === getLang()).html;
+  },
+  leave() {
+    active = false;
+    if (viewer.isOpen) viewer.close(); if (overview.isOpen) overview.close();
+    syncRunning(); document.documentElement.lang = "ko";
+  },
+};

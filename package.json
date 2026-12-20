@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "images": "node scripts/prepare-images.mjs",
-    "images:square": "node scripts/make-squares.mjs"
+    "images:square": "node scripts/make-squares.mjs",
+    "icons3d": "node scripts/render-icons3d.mjs",
+    "content:sync": "node scripts/content/sync.mjs",
+    "content:build": "node scripts/content/build.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -18,6 +21,8 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "heic-convert": "^2.1.0",
+    "puppeteer-core": "^26.3.0",
     "sharp": "^0.35.6",
     "vite": "^8.4.1"
   }

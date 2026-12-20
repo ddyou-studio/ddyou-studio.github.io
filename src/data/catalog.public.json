@@ -1,0 +1,96 @@
+{
+ "categories": [
+  {
+   "id": "lash",
+   "sortOrder": 20,
+   "title": {
+    "ko": "속눈썹펌",
+    "en": null,
+    "ja": null,
+    "zh": null
+   }
+  }
+ ],
+ "services": [
+  {
+   "id": "lash-basic",
+   "categoryId": "lash",
+   "sortOrder": 10,
+   "title": null,
+   "description": null,
+   "contentRef": {
+    "module": "permMenus",
+    "id": "basic"
+   },
+   "optionGroupIds": []
+  },
+  {
+   "id": "lash-mascara",
+   "categoryId": "lash",
+   "sortOrder": 20,
+   "title": null,
+   "description": null,
+   "contentRef": {
+    "module": "permMenus",
+    "id": "mascara"
+   },
+   "optionGroupIds": []
+  },
+  {
+   "id": "lash-keratin",
+   "categoryId": "lash",
+   "sortOrder": 30,
+   "title": null,
+   "description": null,
+   "contentRef": {
+    "module": "permMenus",
+    "id": "keratin"
+   },
+   "optionGroupIds": []
+  },
+  {
+   "id": "lash-mix",
+   "categoryId": "lash",
+   "sortOrder": 40,
+   "title": null,
+   "description": null,
+   "contentRef": {
+    "module": "permMenus",
+    "id": "mix"
+   },
+   "optionGroupIds": []
+  }
+ ],
+ "options": [
+  {
+   "id": "eyeliner-color",
+   "title": {
+    "ko": "컬러",
+    "en": null,
+    "ja": null,
+    "zh": null
+   },
+   "values": [
+    {
+     "id": "brown",
+     "title": {
+      "ko": "브라운",
+      "en": null,
+      "ja": null,
+      "zh": null
+     }
+    },
+    {
+     "id": "black",
+     "title": {
+      "ko": "블랙",
+      "en": null,
+      "ja": null,
+      "zh": null
+     }
+    }
+   ]
+  }
+ ],
+ "cases": []
+}

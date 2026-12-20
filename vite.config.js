@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 
-// 빌드 결과물 전체 + public 자산을 미리 캐시하는 간단한 서비스워커를 생성한다.
+// 앱 파일과 기본 자산은 미리 캐시하고, 사례 사진과 한글 서체 조각은 본 것만 캐시하는 서비스워커를 생성한다.
 // 경로는 모두 sw.js 위치 기준 상대경로 → 루트(LAN 미리보기)와 GitHub Pages 하위 경로 모두에서 동작.
 function precacheSW() {
   return {
@@ -14,10 +14,11 @@ function precacheSW() {
         e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(pub, path.join(d, e.name)).split(path.sep).join("/")]);
       const files = ["./", ...Object.keys(bundle).filter((f) => !f.endsWith(".map")).map((f) => "./" + f),
         ...walk(pub).filter((f) => f !== "sw.js" && !f.endsWith(".gitkeep")).map((f) => "./" + f)];
+      const lazy = (f) => /assets\/cases\/|Pretendard/.test(f);      // 수량이 많아 첫 방문에 모두 받지 않는다
       const version = Date.now().toString(36);
       const src = `// 자동 생성 — vite.config.js
 const CACHE = "ddyou-curl-${version}";
-const FILES = ${JSON.stringify([...new Set(files)], null, 0)};
+const FILES = ${JSON.stringify([...new Set(files)].filter((f) => !lazy(f)), null, 0)};
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
@@ -32,7 +33,10 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   // 해시가 붙은 빌드 파일·이미지는 캐시 우선
-  e.respondWith(caches.match(key).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.match(key).then((hit) => hit || fetch(e.request).then((res) => {
+    if (res.status === 200 && url.pathname.startsWith(base)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key, copy)); }
+    return res;
+  })));
 });
 `;
       this.emitFile({ type: "asset", fileName: "sw.js", source: src });
@@ -40,9 +44,40 @@ self.addEventListener("fetch", (e) => {
   };
 }
 
+// 내부 미리보기: 개발 서버에서, 이 PC(루프백)로 접속했을 때만 저장소 밖 검수 폴더를 읽어 준다.
+// apply: "serve"라서 빌드에는 포함되지 않고, 파일이 저장소로 복사되지도 않는다.
+function reviewPreview() {
+  return {
+    name: "ddyou-review-preview", apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/__review/", async (req, res) => {
+        const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress) && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || "");
+        const deny = (c) => { res.statusCode = c; res.end(); };
+        if (!local) return deny(403);
+        const { REVIEW, readCsv, catalog } = await import("./scripts/content/lib.mjs"), { compose } = await import("./scripts/content/compose.mjs");
+        const name = decodeURIComponent(req.url.split("?")[0]).replace(/^\//, "");
+        res.setHeader("Cache-Control", "no-store");
+        if (name === "preview.json") {
+          try {
+            const data = compose(catalog(), readCsv(path.join(REVIEW, "cases.csv")), JSON.parse(fs.readFileSync(path.join(REVIEW, "media.json"), "utf8")), { publicOnly: false });
+            res.setHeader("Content-Type", "application/json"); return res.end(JSON.stringify(data));
+          } catch (e) { server.config.logger.warn("검수 자료를 읽지 못해 공개 데이터로 표시: " + e.message); return deny(404); }
+        }
+        const m = /^media\/(c[0-9a-f]{10}(?:-(?:480|1400)\.webp|\.mp4))$/.exec(name), file = m && path.join(REVIEW, "media", m[1]);
+        if (!file || !fs.existsSync(file)) return deny(404);
+        const size = fs.statSync(file).size, range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+        res.setHeader("Content-Type", file.endsWith("mp4") ? "video/mp4" : "image/webp"); res.setHeader("Accept-Ranges", "bytes");
+        if (!range) { res.setHeader("Content-Length", size); return fs.createReadStream(file).pipe(res); }
+        const a = +range[1], b = Math.min(range[2] ? +range[2] : size - 1, size - 1); if (a > b) return deny(416);
+        res.statusCode = 206; res.setHeader("Content-Range", `bytes ${a}-${b}/${size}`); res.setHeader("Content-Length", b - a + 1); fs.createReadStream(file, { start: a, end: b }).pipe(res);
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",   // 상대 경로 빌드: 어떤 하위 경로(예: GitHub Pages /저장소명/)에 올려도 동작
-  plugins: [precacheSW()],
+  plugins: [precacheSW(), reviewPreview()],
   build: { target: "safari15", assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
   server: { host: true, port: 5180 },
   preview: { host: true, port: 4180 },
