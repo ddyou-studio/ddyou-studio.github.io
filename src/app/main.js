@@ -49,6 +49,7 @@ document.addEventListener("click", (e) => {
 });
 async function start() {
   await loadContent(); $("pv").hidden = !isPreview();
+  if (import.meta.env.DEV && isPreview()) $("pv").insertAdjacentHTML("beforeend", ' <a href="/__review/">검수하기</a>');
   mountTray(); mountLightbox(); window.addEventListener("hashchange", render); render();
 }
 start();

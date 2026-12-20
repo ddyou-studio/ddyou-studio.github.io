@@ -39,6 +39,7 @@ body { font-family: var(--font-ko); font-size: 16px; line-height: 1.6; word-brea
 
 /* 상단 */
 .pv { padding: 8px 20px; background: var(--color-metal); color: var(--color-surface); font-size: 14px; text-align: center; }
+.pv a { display: inline-block; padding: 12px 8px; margin: -12px 0; text-decoration: underline; text-underline-offset: 4px; }
 .top { position: sticky; top: 0; z-index: 20; background: var(--color-veil); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); padding-top: env(safe-area-inset-top); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 12px; }
 .mark { font-family: var(--font-logo); font-weight: 500; font-size: 24px; letter-spacing: 0.2em; line-height: 1; }

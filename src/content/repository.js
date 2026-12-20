@@ -19,7 +19,7 @@ export const getCategory = (id) => getCategories().find((c) => c.id === id);
 export function getServices(categoryId) {
   return db.services.filter((s) => s.categoryId === categoryId).sort(by).map((s) => {
     const ref = s.contentRef?.module === "permMenus" && permMenus.find((m) => m.id === s.contentRef.id);
-    return { ...s, name: ref ? ref.nameKo : s.title.ko, text: ref ? ref.description : s.description?.ko ? [s.description.ko] : [] };
+    return { ...s, name: ref ? ref.nameKo : s.title.ko, text: ref ? ref.description : s.description?.ko ? s.description.ko.split(/\n+/) : [] };
   });
 }
 export const getOptions = (s) => db.options.filter((o) => s?.optionGroupIds.includes(o.id));

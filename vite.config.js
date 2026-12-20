@@ -57,6 +57,18 @@ function reviewPreview() {
         const { REVIEW, readCsv, catalog } = await import("./scripts/content/lib.mjs"), { compose } = await import("./scripts/content/compose.mjs");
         const name = decodeURIComponent(req.url.split("?")[0]).replace(/^\//, "");
         res.setHeader("Cache-Control", "no-store");
+        if (name === "") { res.setHeader("Content-Type", "text/html; charset=utf-8"); return res.end(fs.readFileSync("scripts/content/review.html")); }
+        if (name === "review.json" || name.startsWith("save/")) {
+          const { load, saveCases, saveService } = await import("./scripts/content/save.mjs"); res.setHeader("Content-Type", "application/json");
+          try {
+            if (name === "review.json") return res.end(JSON.stringify(load()));
+            // 다른 사이트가 이 주소로 저장 요청을 보내지 못하게 한다
+            if (req.method !== "POST" || req.headers["content-type"] !== "application/json" || req.headers.origin !== `http://${req.headers.host}`) return deny(403);
+            let body = ""; for await (const c of req) { body += c; if (body.length > 2e5) return deny(413); }
+            const run = { "save/cases": saveCases, "save/service": saveService }[name]; if (!run) return deny(404);
+            return res.end(JSON.stringify(run(JSON.parse(body))));
+          } catch (e) { res.statusCode = 422; return res.end(JSON.stringify({ error: e.message })); }
+        }
         if (name === "preview.json") {
           try {
             const data = compose(catalog(), readCsv(path.join(REVIEW, "cases.csv")), JSON.parse(fs.readFileSync(path.join(REVIEW, "media.json"), "utf8")), { publicOnly: false });

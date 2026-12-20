@@ -155,7 +155,7 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 검수 자료는 저장소 밖 `DDYOU_REVIEW`에만 있다.
 1. 사진을 `룩북 관련 이미지모음`의 시술 폴더에 넣는다. 폴더와 시술의 연결은 `scripts/content/folder-map.json`.
 2. `npm run content:sync` → `cases.csv`에 행이 추가된다. 이미 적은 내용은 유지된다.
-3. `cases.csv`를 채운다.
+3. `npm run dev` 후 이 PC에서 `http://localhost:5180/__review/`를 열어 사진별 동의·보정·승인과 시술 설명을 저장한다. 같은 내용을 `cases.csv`에서 직접 고쳐도 된다.
    - `service`: 시술 ID / `color`: 디자인·꼬리 아이라인만 `brown`, `black`
    - `consent`: `unknown`, `public`(웹 공개), `store-only`, `no`
    - `retouch`: `unknown`, `none`, `crop-only`, `edited`
