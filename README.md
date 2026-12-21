@@ -53,7 +53,7 @@ src/scene/curvePresets.js         3가지 곡선 데이터 (3D·탭 아이콘·�
 src/scene/createLash.js           가변 반경 튜브 속눈썹 (같은 샘플 수 → morph)
 src/scene/createTweezers.js       프로시저럴 블랙 핀셋 (레퍼런스 기반 시각 구현, 실물 스캔 아님)
 src/scene/createScene.js          렌더러 1개, 조명, 카메라, 등장·전환 모션, 드래그 관찰
-src/brow/browShape.js             눈썹 3종(자연·셰도우·콤보) 결·입자 데이터 (3D·탭 아이콘·대체 SVG 공용)
+src/brow/browShape.js             눈썹 3종(자연·쉐도우·콤보) 결·입자 데이터 (3D·탭 아이콘·대체 SVG 공용)
 src/brow/createBrowScene.js       눈썹 3D: 펜이 지나가면 결이 자라고 입자가 내려앉음
 src/app/views/brow.js             눈썹 디자인 화면 #/treatments/brow/design (보여 줄 사례는 SHOW에서 지정)
 src/interaction/curlController.js 선택 상태 → 탭·텍스트·사진·3D 동기화

@@ -1,5 +1,5 @@
 // 눈썹 디자인: 속눈썹의 The Art of Curl과 짝이 되는 화면. 3D 눈썹 + 이름 + 설명 + 실제 사례 + 아래 탭.
-// 순서는 메뉴와 같다(자연 결 → 셰도우 음영 → 콤보 결+음영). 문구는 data/services.js, 사진은 공개된 사례만 쓴다.
+// 순서는 메뉴와 같다(자연 결 → 쉐도우 음영 → 콤보 결+음영). 문구는 data/services.js, 사진은 공개된 사례만 쓴다.
 import { gsap } from "gsap";
 import { getServices, getCases } from "../../content/repository.js";
 import { about } from "../../data/services.js";
