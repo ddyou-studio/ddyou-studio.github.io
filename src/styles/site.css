@@ -327,6 +327,50 @@ a.mark { display: inline-flex; align-items: center; min-height: 44px; }
 @media (hover: hover) { .steps a:hover { color: var(--color-text); } }
 body:has(.steps) .tray { bottom: calc(72px + env(safe-area-inset-bottom)); }
 
+/* 디자인(눈썹): The Art of Curl과 같은 화면 구성 */
+.bd { position: relative; display: grid; grid-template-rows: auto minmax(190px, 1fr) auto auto; min-height: 100svh; padding: calc(68px + clamp(14px, 2.6vh, 34px)) var(--pad) 72px; overflow-x: clip; }
+#site .bd h1.bd-title { position: relative; z-index: 1; font: 400 clamp(17px, 2.3vw, 21px)/1.2 var(--font-display); letter-spacing: 0.26em; padding-left: 0.26em; line-height: 1.2; text-align: center; text-transform: uppercase; }
+.bd-stage { position: relative; min-width: 0; min-height: 0; margin: 0 calc(-1 * var(--pad)); touch-action: pan-y; cursor: grab; }
+.bd-stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask: linear-gradient(180deg, transparent 52px, rgba(0, 0, 0, 0.3) 78px, #000 128px); mask: linear-gradient(180deg, transparent 52px, rgba(0, 0, 0, 0.3) 78px, #000 128px); }
+.bd-stage svg { position: absolute; inset: 0; width: min(72%, 560px); height: 100%; margin: auto; color: var(--studio); }
+.bd-panel { min-width: 0; text-align: center; touch-action: pan-y; }
+.bd-n { font: 500 13px/1 var(--font-en); letter-spacing: 0.14em; color: var(--color-accent-strong); }
+#site .bd h2 { margin-top: clamp(8px, 1.2vh, 14px); font: 400 clamp(32px, 5.4vw, 50px)/1.08 var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }
+.bd-ko { margin-top: clamp(6px, 1vh, 12px); font-size: clamp(19px, 2.6vw, 23px); font-weight: 500; }
+.bd-tx { max-width: 38em; margin: clamp(10px, 1.5vh, 18px) auto 0; font-size: clamp(16px, 2.05vw, 18px); line-height: 1.62; color: var(--color-text-secondary); word-break: keep-all; text-wrap: balance; }
+.bd-shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 340px); justify-content: center; gap: clamp(12px, 2vw, 20px); margin-top: clamp(16px, 2.4vh, 30px); }
+.bd-shots button { position: relative; display: block; height: clamp(120px, 18.5svh, 230px); padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--color-surface); cursor: zoom-in; }
+.bd-shots img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bd-shots span { position: absolute; left: 10px; top: 10px; padding: 4px 9px; border-radius: 99px; font-size: 13px; line-height: 1.3; color: var(--ivory); background: rgba(var(--dusk), 0.72); }
+.bd-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 18px; font-size: 14px; color: var(--color-text-secondary); }
+.bd-more a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--color-text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.bd-more[hidden] { display: none; }
+.bd-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 620px; margin: clamp(4px, 1vh, 14px) auto 0; }
+.bd-tabs button { position: relative; display: grid; justify-items: center; gap: 5px; min-height: 64px; padding: 8px 4px 14px; border: 0; background: none; color: var(--color-text-tertiary); cursor: pointer; transition: color 200ms; }
+.bd-tabs em { font: 500 12px/1 var(--font-en); letter-spacing: 0.14em; }
+.bd-tabs svg { width: clamp(76px, 12vw, 104px); height: auto; }
+.bd-tabs b { font: 400 13px/1.2 var(--font-en); letter-spacing: 0.1em; text-transform: uppercase; }
+.bd-tabs small { font-size: 13px; line-height: 1.3; }
+.bd-tabs button::after { content: ""; position: absolute; bottom: 4px; width: 28px; height: 2px; border-radius: 2px; background: var(--color-accent-strong); transform: scaleX(0); transition: transform 400ms var(--ease-out); }
+.bd-tabs [aria-selected="true"] { color: var(--color-text); }
+.bd-tabs [aria-selected="true"] em { color: var(--color-accent-strong); }
+.bd-tabs [aria-selected="true"] b { font-weight: 500; }
+.bd-tabs [aria-selected="true"]::after { transform: none; }
+@media (max-width: 600px) {
+  .bd { grid-template-rows: auto minmax(158px, 1fr) auto auto; padding-top: 74px; padding-bottom: 64px; }
+  .bd-shots { margin-top: 14px; }
+  .bd-shots button { height: clamp(112px, 16.5svh, 170px); }
+  .bd-tabs { margin-top: 0; }
+}
+/* 가로 화면: 왼쪽에 설명과 사진, 오른쪽에 3D와 탭(펜이 화면 오른쪽 끝에서 들어온다) */
+@media (min-width: 900px) and (orientation: landscape) {
+  .bd { grid-template: auto minmax(200px, 1fr) auto / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: clamp(20px, 3vw, 56px); height: 100svh; min-height: 620px; }
+  .bd-title { grid-column: 1 / -1; }
+  .bd-stage { grid-area: 2 / 2; margin-left: 0; }
+  .bd-tabs { grid-area: 3 / 2; }
+  .bd-panel { grid-area: 2 / 1 / 4; align-self: center; }
+}
+
 /* 01 메뉴 */
 .m { display: flex; flex-direction: column; min-height: 100svh; padding: calc(68px + clamp(20px, 4.4vh, 56px)) var(--pad) 84px; }
 .m header { text-align: center; }
@@ -650,6 +694,8 @@ body:has(.con):has(.tray:not([hidden])) .con-body { padding-bottom: 92px; }
   .steps a { gap: 6px; padding: 0 2px; }
   .steps .long { display: none; }
   .steps .short { display: inline; }
+  .steps[data-n="5"] > div { display: flex; justify-content: space-between; }      /* 다섯 단계는 번호를 빼고 이름만 */
+  .steps[data-n="5"] em { display: none; }
 }
 @media (max-width: 900px) {
   .top nav { gap: 10px; }

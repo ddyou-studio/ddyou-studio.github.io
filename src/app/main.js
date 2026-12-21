@@ -60,7 +60,7 @@ const top = document.querySelector(".top"), bar = document.querySelector('meta[n
 const barColor = (dark) => { bar.content = !dark ? "#DAE8F0" : page.querySelector(".hero") ? "#28385A" : "#212E49"; };      // 기기 상태 표시줄도 화면 맨 위와 같은 색으로 이어진다
 function tone() {
   toneRaf = 0; let now = null; for (const s of page.querySelectorAll("[data-tone]")) if (s.getBoundingClientRect().top <= 34) now = s;
-  top.dataset.tone = now?.dataset.tone || page.querySelector("[data-tone]")?.dataset.tone || "light"; barColor(top.dataset.tone === "dark"); top.classList.toggle("is-solid", !!now && (("solid" in now.dataset && (scrollY > 8 || now.dataset.tone === "light")) || now.getBoundingClientRect().bottom < 150));
+  top.dataset.tone = now?.dataset.tone || page.querySelector("[data-tone]")?.dataset.tone || "light"; barColor(top.dataset.tone === "dark"); top.classList.toggle("is-solid", !!now && (("solid" in now.dataset && (scrollY > 8 || (now.dataset.tone === "light" && now.dataset.solid !== "scroll"))) || now.getBoundingClientRect().bottom < 150));
 }
 for (const n of ["scroll", "resize"]) addEventListener(n, () => { toneRaf ||= requestAnimationFrame(tone); }, { passive: true });
 document.addEventListener("click", (e) => {

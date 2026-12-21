@@ -1,5 +1,6 @@
 // 시술 화면: 속눈썹펌과 같은 방식으로 단계마다 한 페이지. 아래 이동줄로 오간다.
 //  01 메뉴  #/treatments/:id        시술 이름과 설명만
+//  디자인  #/treatments/brow/design  눈썹에만 있다. 종류 3가지를 3D로 비교(views/brow.js)
 //  02 전후  #/treatments/:id/after   스크롤하면 시술 전에서 후로 이어진다(모델 연출 → 실제 사례)
 //  03 사례  #/treatments/:id/cases   시술별 실제 사례
 //  아이라인의 메뉴는 THE ART OF LINE 화면이다. 사진이 없는 부위(두피, 포인트 도트)는 메뉴와 Q&A만 있다
@@ -12,18 +13,19 @@ import { finger, swipe } from "../film/swipe.js";
 import { FACE, PARTS, ORDER, NOTE, book, en, ko } from "../film/config.js";
 import { qnaHtml, mountQna } from "../ui/qna.js";
 import { getChanges, pair, bar, blend } from "../ui/change.js";
+import { browDesign } from "./brow.js";
 import { createGallery } from "../ui/gallery.js";
 import { stagger } from "../ui/feel.js";
 import { esc, morph, nameHtml, still } from "../ui/dom.js";
 import { href, replace } from "../router.js";
 
 // 넷째 값: 보여 줄 내용이 있을 때만 그 단계가 생긴다
-const STEPS = [["", "Menu", "메뉴", menu], ["after", "Before &amp; After", "전후", after, (id) => getChanges(id).length], ["cases", "Real Results", "사례", cases, (id) => getCases({ category: id }).length], ["qna", "Q&amp;A", "Q&A", qna]];
+const STEPS = [["", "Menu", "메뉴", menu], ["design", "Brow Design", "디자인", browDesign, (id) => id === "brow"], ["after", "Before &amp; After", "전후", after, (id) => getChanges(id).length], ["cases", "Real Results", "사례", cases, (id) => getCases({ category: id }).length], ["qna", "Q&amp;A", "Q&A", qna]];
 export function treatment(root, r) {
   const cat = getCategory(r.id); if (!cat || !PARTS[cat.id]) return null;
   const steps = STEPS.filter((s) => !s[4] || s[4](cat.id)), at = steps.findIndex((s) => s[0] === r.sub); if (at < 0) return null;
   const to = (sub, service) => href(`treatments/${cat.id}${sub ? "/" + sub : ""}`, { service }), page = document.createElement("div");
-  root.innerHTML = `<nav class="steps" aria-label="${T("안내 페이지")}"><div>${steps.map(([sub, name, short], i) => `<a href="${to(sub, sub ? r.q.service : "")}" ${i === at ? 'aria-current="page"' : ""}><em>0${i + 1}</em><span class="long" lang="en">${name}</span><span class="short">${T(short)}</span></a>`).join("")}</div></nav>`;
+  root.innerHTML = `<nav class="steps" data-n="${steps.length}" aria-label="${T("안내 페이지")}"><div>${steps.map(([sub, name, short], i) => `<a href="${to(sub, sub ? r.q.service : "")}" ${i === at ? 'aria-current="page"' : ""}><em>0${i + 1}</em><span class="long" lang="en">${name}</span><span class="short">${T(short)}</span></a>`).join("")}</div></nav>`;
   page.className = "step"; root.prepend(page);
   return (cat.hero && !r.sub ? line : steps[at][3])(page, cat, r, to) || (() => {});
 }
@@ -43,7 +45,7 @@ function menu(root, cat, r, to) {
   const move = (e) => { const a = e.target.closest?.("li > a"); if (!a || e.pointerType !== "mouse") return; const b = a.getBoundingClientRect(); a.style.setProperty("--mx", `${Math.round(e.clientX - b.left)}px`); a.style.setProperty("--my", `${Math.round(e.clientY - b.top)}px`); };
   root.addEventListener("pointermove", move);
 }
-const EN = { "lip-tone-up": "Tone-Up", "lip-overline": "Over-Lip", "brow-natural": "Natural Brows", "brow-shadow": "Shadow Brows", "brow-combo": "Combo Brows", "scalp-smp": "Scalp Pigmentation", "scalp-hairline": "Hairline", "point-dot": "Point Dot" };
+export const EN = { "lip-tone-up": "Tone-Up", "lip-overline": "Over-Lip", "brow-natural": "Natural Brows", "brow-shadow": "Shadow Brows", "brow-combo": "Combo Brows", "scalp-smp": "Scalp Pigmentation", "scalp-hairline": "Hairline", "point-dot": "Point Dot" };
 
 // 01 메뉴(아이라인): THE ART OF LINE. 속눈썹펌 메뉴와 같은 구성(번호, 이름, 설명)이고 스타일도 perm-menu.css를 그대로 쓴다.
 // 이름의 링크가 줄 전체를 덮어, 줄 어디를 눌러도 그 시술 화면으로 간다
