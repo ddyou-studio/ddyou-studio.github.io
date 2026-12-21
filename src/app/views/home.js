@@ -1,56 +1,51 @@
-import { getCategories, getServices, getCases } from "../../content/repository.js";
-import { createTurn } from "../ui/turn.js";
-import { esc, icon3d, I, still } from "../ui/dom.js";
+// 메인: 시술을 모두 담은 첫 장면 → 실제 사례 → 컬 디자인 → Q&A → 상담
+import { getCategories, getCases, caseTitle, serviceName } from "../../content/repository.js";
+import { curls, loc } from "../../data/curls.js";
+import { getLang } from "../../i18n.js";
+import { T } from "../text.js";
+import { stageHtml, stage } from "../film/stage.js";
+import { NOTE, book } from "../film/config.js";
+import { stagger } from "../ui/feel.js";
+import { esc, nameHtml, still } from "../ui/dom.js";
+import { qnaHtml, mountQna } from "../ui/qna.js";
 import { openLightbox } from "../ui/lightbox.js";
-import { href, go } from "../router.js";
-export function home(root) {
-  const cats = getCategories(), off = new AbortController(), on = (el, ev, fn) => el.addEventListener(ev, fn, { signal: off.signal });
-  const link = (id) => href(`treatments/${id}`), $ = (s) => root.querySelector(s), all = (s) => root.querySelectorAll(s);
-  const shown = cats.map((c) => ({ ...c, cases: getCases({ category: c.id }).filter((x) => x.kind === "photo") })).filter((c) => c.cases.length);
-  root.innerHTML = `
-  <section class="hero"><div class="hero-in">
-    <div class="hero-tx"><h1 tabindex="-1" lang="en">Details Define Quality</h1><p>모형을 돌려 보며 관심 있는 부위를 골라 보세요.</p><a class="btn" id="enter" href="#/"></a></div>
-    <div class="hero-obj" id="obj"><div class="hero-turn"></div></div>
-    <div class="dock" role="group" aria-label="부위 선택">${cats.map((c) => `<button type="button" data-cat="${c.id}"><img src="${icon3d(c.id)}" alt="" width="120" height="120"><span>${esc(c.name)}</span></button>`).join("")}</div>
-  </div></section>
-  ${shown.length ? `<section class="wrap film-sec"><div class="sec-head"><h2>실제 시술 사례</h2><a class="more" href="${href("lookbook")}">룩북 전체 보기</a></div><div class="chips" role="group" aria-label="부위별 사례">${shown.map((c) => `<button type="button" class="chip" data-r="${c.id}">${esc(c.name)} <span>${getCases({ category: c.id }).length}</span></button>`).join("")}</div></section><div class="film" tabindex="0" role="group" aria-label="사례 사진, 좌우로 넘겨 보기"></div>` : ""}
-  <section class="wrap idx"><h2>시술 안내</h2><ul>${cats.map((c) => `<li><a href="${link(c.id)}"><img src="${icon3d(c.id)}" alt="" width="96" height="96" loading="lazy"><b>${esc(c.name)}</b><span>${getServices(c.id).filter((s) => !s.held).map((s) => esc(s.name)).join(", ")}</span>${I.next}</a></li>`).join("")}</ul></section>
-  <section class="curl"><div class="wrap"><div><h2>속눈썹은 컬까지 비교해 보세요</h2><p>내추럴, 둥근, 바짝. 세 가지 컬을 3D와 사진으로 볼 수 있어요.</p><a class="btn" href="${href("treatments/lash/curl")}">컬 디자인 보기</a></div><div class="curl-obj"></div></div></section>
-  <section class="wrap cons"><h2>매장에서는 상담 모드로</h2><div><p>사례를 크게 넘겨 보고, 마음에 드는 사진을 3장까지 담아 나란히 비교합니다.</p><a class="btn btn-line" href="${href(`consultation/${(shown[0] || cats[0]).id}`)}">상담 모드 열기</a></div></section>`;
+import { href, replace } from "../router.js";
+const wide = matchMedia("(hover: hover) and (min-width: 901px) and (min-height: 561px)"), title = (t) => t.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+export function home(root, r) {
+  const off = new AbortController(), on = (el, ev, fn, o) => el.addEventListener(ev, fn, { signal: off.signal, ...o }), $ = (s) => root.querySelector(s), all = (s) => [...root.querySelectorAll(s)];
+  const cats = new Map(getCategories().map((c) => [c.id, c])), total = getCases().length, link = (id) => href(`treatments/${id}`);
+  // 실제 사례 줄: 부위가 고르게 섞인 대표 14장. 전체는 룩북에서 본다
+  const pick = [...cats.keys()].flatMap((id) => { const v = getCases({ category: id }).filter((c) => c.kind === "photo").slice(0, 5); return v.map((c, i) => [(i + 0.5) / v.length, c]); }).sort((a, b) => a[0] - b[0]).map((v) => v[1]).slice(0, 14);
+  root.innerHTML = `${stageHtml()}
+  <section class="reel" id="cases" data-tone="light"><div class="reel-pin"><header><h2 lang="en">Real Results</h2><p>${T("실제 시술 사례 {n}개.", { n: total })} ${NOTE.real}</p></header>
+    <div class="reel-win"><div class="reel-track">${pick.map((c) => `<button type="button" data-id="${c.id}" data-cur="VIEW" style="--r:${(c.w / c.h).toFixed(3)}" aria-label="${T("{s} 사례 크게 보기", { s: esc(serviceName(c)) })}"><img src="${c.thumb}" srcset="${c.thumb} 480w, ${c.full} ${c.w}w" sizes="(max-width:900px) 72vw, 440px" width="${c.w}" height="${c.h}" alt="" loading="lazy" decoding="async"><span>${nameHtml(caseTitle(c))}</span></button>`).join("")}<a class="reel-all" href="${href("lookbook")}" data-cur="VIEW"><b lang="en">Lookbook</b><span>${T("전체 사례 {n}개 보기", { n: total })}</span></a></div></div>
+    <div class="reel-bar"><i></i></div></div></section>
+  <section class="curl" data-tone="light" data-solid><header><h2 lang="en">The Art of Curl</h2><p>${T("세 가지 컬을 3D와 사진으로 비교해 보세요.")}</p></header><div class="curl-row" data-stagger>${curls.map((c) => `<a href="${href("treatments/lash/curl")}" data-cur="VIEW"><img src="${c.square.side}" alt="${loc(c, getLang()).imageAlt || c.imageAlt}" loading="lazy" decoding="async"><b lang="en">${title(c.nameEn)}</b><span>${loc(c, getLang()).name}</span></a>`).join("")}</div><p class="curl-go"><a class="btn btn-line" href="${link("lash")}">${T("속눈썹펌 메뉴 보기")}</a></p></section>
+  ${qnaHtml()}
+  <section class="end" data-tone="light"><div class="end-light"></div><div data-stagger><h2 lang="en">Less decoration.<br>More identity.</h2><i></i><p>${book("Book a Consultation →").replace("<a", "<a data-magnet")}<a class="btn btn-line" href="${href("lookbook")}" data-cur="VIEW">${T("룩북 보기")}</a></p></div></section>`;
 
-  // ---- 메인 오브제: 아래 부위를 고르면 바뀌고, 포인터나 손가락을 따라 돈다 ----
-  const obj = $("#obj"), face = $(".hero-turn"), turn = createTurn(face, { sway: true }); let cur = "", drag = null;
-  function focus(id) {
-    if (id === cur) return;
-    const a = cats.findIndex((c) => c.id === cur), b = cats.findIndex((c) => c.id === id), e = $("#enter");
-    cur = id; all("[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.cat === id));
-    e.href = link(id); e.textContent = `${cats[b].name} 시술 보기`;
-    if (a >= 0 && !still.matches) face.animate([{ opacity: 0, transform: `translateX(${b > a ? 14 : -14}%) scale(.82)` }, { opacity: 1, transform: "none" }], { duration: 620, easing: "cubic-bezier(.2,.9,.25,1)" });
-    turn.set(id);
-  }
-  focus((cats.find((c) => c.id === "eyeliner") || cats[0]).id);
-  all("[data-cat]").forEach((b) => { on(b, "click", () => focus(b.dataset.cat)); on(b, "pointerenter", (e) => { if (e.pointerType === "mouse") focus(b.dataset.cat); }); });
-  on($(".hero"), "pointermove", (e) => { if (e.pointerType === "mouse" && !drag) turn.point(e.clientX / innerWidth); });
-  on(obj, "pointerdown", (e) => { drag = [e.clientX, e.clientX]; obj.setPointerCapture(e.pointerId); });
-  on(obj, "pointermove", (e) => { if (drag) { turn.nudge(-(e.clientX - drag[0]) / 16); drag[0] = e.clientX; } });
-  on(obj, "pointerup", (e) => { const tap = drag && Math.abs(e.clientX - drag[1]) < 6; drag = null; if (tap) go(link(cur)); });
-  on(obj, "pointercancel", () => { drag = null; });
-  const t2 = createTurn($(".curl-obj"), { sway: true }); t2.set("lash");
+  const hero = stage($("#hero"), off.signal);
 
-  // ---- 사례 필름: 마우스로 끌거나 손가락으로 넘긴다 ----
-  const film = $(".film");
-  if (film) {
-    let pics = [], d = null, moved = 0;
-    const fill = (id) => {
-      const c = shown.find((v) => v.id === id); pics = c.cases.slice(0, 14);
-      film.innerHTML = pics.map((p, i) => `<button type="button" data-id="${p.id}" style="aspect-ratio:${Math.max(0.62, Math.min(1.25, p.w / p.h))};--i:${i}" aria-label="${esc(c.name)} 사례 크게 보기"><img src="${p.thumb}" srcset="${p.thumb} 480w, ${p.full} ${p.w}w" sizes="400px" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join("") + `<a class="film-end" href="${link(id)}">${esc(c.name)} 사례 모두 보기</a>`;
-      film.scrollLeft = 0; all("[data-r]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.r === id));
-    };
-    fill(shown[0].id); all("[data-r]").forEach((b) => on(b, "click", () => fill(b.dataset.r)));
-    on(film, "pointerdown", (e) => { moved = 0; if (e.pointerType === "mouse") d = [e.clientX, film.scrollLeft]; });
-    on(window, "pointermove", (e) => { if (!d) return; moved = Math.max(moved, Math.abs(e.clientX - d[0])); film.scrollLeft = d[1] - (e.clientX - d[0]); film.classList.toggle("drag", moved > 6); });
-    on(window, "pointerup", () => { d = null; film.classList.remove("drag"); });
-    on(film, "click", (e) => { if (moved > 6) { e.preventDefault(); return; } const b = e.target.closest("[data-id]"); if (b) openLightbox(pics, b.dataset.id, b); });
+  // 사례 줄: 마우스 환경은 세로 스크롤이 가로로 이어지고, 터치 환경은 손가락으로 바로 넘긴다
+  const reel = $(".reel"), win = $(".reel-win"), track = $(".reel-track"), tiles = [...track.children], bar = $(".reel-bar i"), end = $(".end"), beam = $(".end-light"); let x = -1, raf = 0, dist = 0;
+  const pinned = () => wide.matches && !still.matches;
+  const size = () => { dist = Math.max(0, track.scrollWidth - innerWidth); reel.classList.toggle("is-pinned", pinned()); reel.toggleAttribute("data-solid", !pinned()); reel.style.height = pinned() ? `${innerHeight + dist}px` : ""; if (!pinned()) track.style.transform = ""; x = -1; wake(); };
+  function tick() {
+    raf = 0; if (off.signal.aborted) return; const b = reel.getBoundingClientRect(); let go = false;
+    if (b.bottom > -200 && b.top < innerHeight + 200) {
+      let p; if (pinned()) { const to = Math.max(0, Math.min(1, -b.top / Math.max(1, dist))); x = x < 0 || Math.abs(to - x) < 0.0003 ? to : x + (to - x) * 0.12; go = x !== to; p = x; track.style.transform = `translate3d(${(-x * dist).toFixed(1)}px,0,0)`; } else p = win.scrollLeft / Math.max(1, win.scrollWidth - win.clientWidth);
+      bar.style.transform = `scaleX(${Math.max(0.02, p).toFixed(4)})`;
+      // 가운데를 지나는 사진이 가장 밝다
+      const mid = innerWidth / 2, edge = p < 0.02 || p > 0.98; for (const t of tiles) { const q = t.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - mid) / innerWidth; t.style.setProperty("--l", (still.matches ? 1 : Math.max(edge ? 0.62 : 0.4, 1.25 - d * 1.5)).toFixed(3)); }
+    }
+    const e = end.getBoundingClientRect(); if (e.top < innerHeight && e.bottom > 0) beam.style.setProperty("--p", (1 - e.bottom / (innerHeight + e.height)).toFixed(4));
+    if (go) raf = requestAnimationFrame(tick);
   }
-  return () => { off.abort(); turn.destroy(); t2.destroy(); };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  on(window, "scroll", wake, { passive: true }); on(win, "scroll", () => { if (pinned()) win.scrollLeft = 0; wake(); }, { passive: true }); on(window, "resize", size); size();
+  on(track, "focusin", (e) => { if (!pinned() || !e.target.matches(":focus-visible")) return; const t = e.target, to = Math.max(0, Math.min(dist, t.offsetLeft + t.offsetWidth / 2 - innerWidth / 2)); win.scrollLeft = 0; scrollTo({ top: reel.offsetTop + to }); });
+  on(track, "click", (e) => { const b = e.target.closest("[data-id]"); if (b) openLightbox(pick, b.dataset.id, b); });
+  const stop = stagger(root), quiet = mountQna(root);
+  if (r.q.stage) { replace(href("")); setTimeout(() => hero.goTo(Math.max(0, r.q.stage - 1)), 60); }
+  return () => { off.abort(); stop(); quiet(); hero.destroy(); };
 }

@@ -27,6 +27,10 @@ export function createPageController({ views, navButtons, indicator, reducedMoti
     gsap.to(indicator, { x, width, duration: 0.42, ease: "power3.inOut", overwrite: true });
   }
 
+  // 글꼴이 늦게 뜨거나 언어·화면 크기가 바뀌면 버튼 폭이 달라지므로 다시 맞춘다(이동 중일 때는 건드리지 않음)
+  const fit = new ResizeObserver(() => { if (!gsap.isTweening(indicator)) moveIndicator(false); });
+  for (const e of [indicator.parentElement, ...navButtons]) fit.observe(e);
+
   function updateNav(animate) {
     for (const b of navButtons) {
       if (b.dataset.go === page) b.setAttribute("aria-current", "page");

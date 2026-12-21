@@ -29,13 +29,15 @@ export const UI = {
         lang: "选择语言", detail: "查看详情" },
 };
 
-let current = "ko";
+// 이 창을 닫을 때까지 고른 언어를 기억한다(새로 열면 한국어부터)
+let saved = ""; try { saved = sessionStorage.getItem("ddyou-lang") || ""; } catch { /* 저장이 막힌 환경 */ }
+let current = UI[saved] ? saved : "ko";
 const listeners = new Set();
 export const getLang = () => current;
 export const t = (key) => UI[current][key] ?? UI.ko[key];
 export function setLang(id) {
   if (!UI[id] || id === current) return;
-  current = id;
+  current = id; try { sessionStorage.setItem("ddyou-lang", id); } catch { /* 저장이 막힌 환경 */ }
   document.documentElement.lang = LANGS.find((l) => l.id === id).html;
   listeners.forEach((fn) => fn(id));
 }

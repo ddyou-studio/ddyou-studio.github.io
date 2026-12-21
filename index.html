@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" translate="no">
 <head>
   <meta charset="utf-8" />
+  <meta name="google" content="notranslate" /><!-- 사이트가 네 언어를 직접 제공하고 영문 디자인 글자는 고정이라 브라우저 자동 번역을 막는다 -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F3F4F5" />
+  <meta name="theme-color" content="#1B1D22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,26 +13,30 @@
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/brand/favicon-64.png" />
   <link rel="apple-touch-icon" href="./assets/brand/icon-180.png" />
   <title>DDYOU</title>
+  <script>
+    /* 자주 바꾸는 값
+       bookUrl: Reserve, Book a Consultation 버튼이 여는 주소. 비우면 예약 버튼이 모두 사라진다
+       lerp: 영상이 스크롤을 따라오는 정도(0.08~0.1)   film: 다른 영상 주소 */
+    window.DDYOU_CONFIG = { bookUrl: "https://www.instagram.com/dd.you.hj/", lerp: 0.09, film: "" };
+  </script>
 </head>
 <body>
   <!-- 새 사이트: 메인, 시술, 룩북, 상담 (src/app) -->
   <div id="site">
     <p class="pv" id="pv" hidden>내부 미리보기입니다. 승인 전 사진은 이 PC에서만 보입니다.</p>
-    <header class="top"><div class="wrap"><a class="mark" href="#/" aria-label="DDYOU 홈">DDYOU</a><nav aria-label="주요 메뉴"><a href="#/" data-scroll data-n="treatments">시술</a><a href="#/lookbook" data-n="lookbook">룩북</a><a href="#/consultation" data-n="consultation">상담 모드</a></nav></div></header>
+    <header class="top" data-tone="dark"><a class="mark" href="#/" data-ta="DDYOU 홈">DDYOU</a><div data-lang-here></div><nav data-ta="주요 메뉴"><button lang="en" type="button" id="menu-open" data-cur="VIEW" data-ta="메뉴 열기" aria-haspopup="dialog" aria-expanded="false">Menu</button><a lang="en" data-book data-cur="BOOK" href="#/" target="_blank" rel="noopener">Reserve</a></nav></header>
     <main id="page"></main>
-    <footer class="foot"><div class="wrap"><p class="mark" lang="en">DDYOU</p><nav aria-label="하단 메뉴"><a href="#/lookbook">룩북</a><a href="#/treatments/lash">속눈썹펌 메뉴</a><a href="#/consultation">상담 모드</a></nav></div></footer>
+    <footer class="foot"><p class="mark" lang="en">DDYOU</p><nav data-ta="하단 메뉴"><a href="#/lookbook" data-t="룩북">룩북</a><a href="#/treatments/lash" data-t="속눈썹펌">속눈썹펌</a><a href="#/consultation" data-t="매장 상담 모드">매장 상담 모드</a></nav></footer>
   </div>
 
-  <!-- 기존 속눈썹펌 앱 (src/lash): 구조와 문구 그대로 -->
+  <!-- 기존 속눈썹펌 앱 (src/lash): 구조와 문구 그대로. 머리글과 언어 선택은 사이트 공통(위 header) -->
   <div id="lash-root" hidden>
   <div class="shell" id="shell">
   <!-- 01. LASH PERM MENU (최초 진입 화면) — 메뉴 내용은 src/data/permMenus.js에서 생성 -->
   <section class="view view-perm" id="view-perm" data-page="perm" aria-labelledby="perm-title">
     <div class="perm">
       <header class="brand">
-        <a class="lash-home" href="#/">홈</a>
         <div class="logo" aria-label="DDYOU" data-temp-asset="wordmark">DDYOU</div>
-        <div class="lang" data-lang-switch role="group" aria-label="언어 선택"></div>
       </header>
       <div class="perm-titles" data-fade>
         <h1 class="perm-title" id="perm-title" tabindex="-1" lang="en">LASH PERM MENU</h1>
@@ -45,10 +50,8 @@
   <section class="view view-curl" id="view-curl" data-page="curl" hidden inert>
   <div class="app" id="app" data-intro="done">
     <header class="brand">
-        <a class="lash-home" href="#/">홈</a>
       <!-- 임시 텍스트 워드마크: 공식 로고 파일 제공 시 public/assets/brand/logo.svg로 교체 -->
       <div class="logo" aria-label="DDYOU" data-temp-asset="wordmark">DDYOU</div>
-      <div class="lang" id="lang" data-lang-switch role="group" aria-label="언어 선택" data-fade></div>
       <h1 class="title" id="curl-title" tabindex="-1" data-fade><button type="button" class="title-btn" id="overview-open" aria-haspopup="dialog" aria-controls="overview"><span class="title-text">The Art of Curl</span><span class="title-hint" data-i18n="lookbook">컬 룩북</span></button></h1>
     </header>
 

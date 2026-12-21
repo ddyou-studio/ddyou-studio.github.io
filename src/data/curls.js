@@ -1,8 +1,9 @@
 // 단일 데이터 소스. 명칭·설명은 작업지시서의 확정 문구를 그대로 사용한다.
 // 일본어·영어·중국어(간체)는 한국어 확정 문구의 번역 초안(원어민 검수 전).
 // 사진 매핑은 원본 파일명(내추럴 컬 / 둥근 컬 / 바짝 컬 + "옆")을 근거로 했다.
-const img = (f) => `${import.meta.env.BASE_URL}assets/images/${f}`;
-const sq = (f) => `${import.meta.env.BASE_URL}assets/images/square/${f}`;  // 컬 룩북용 정사각(눈 중심) 크롭
+import { asset } from "../asset.js";
+const img = (f) => asset(`assets/images/${f}`);
+const sq = (f) => asset(`assets/images/square/${f}`);  // 컬 룩북용 정사각(눈 중심) 크롭
 
 export const curls = [
   {

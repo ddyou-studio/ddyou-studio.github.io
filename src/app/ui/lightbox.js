@@ -1,7 +1,10 @@
-// 사례 크게 보기: 지금 필터에 걸린 사례끼리 넘겨 본다.
+// 사례 크게 보기: 어두운 스튜디오에 사진 한 장, 오른쪽에 이름과 다음 행동. 지금 필터에 걸린 사례끼리 넘겨 본다.
 // 스와이프, 화살표 키, 두 손가락·휠·더블탭 확대, 아래로 밀어 닫기.
-import { serviceName, getCategory } from "../../content/repository.js";
-import { esc, I, morph } from "./dom.js";
+import { caseTitle, serviceName, getCategory } from "../../content/repository.js";
+import { T } from "../text.js";
+import { esc, I, morph, nameHtml } from "./dom.js";
+import { PARTS, book, en } from "../film/config.js";
+import { href } from "../router.js";
 import { trap } from "./dialog.js";
 import { sync, toggleTray } from "./tray.js";
 let box, dlg, list = [], at = 0, z = 1, x = 0, y = 0, g = null, tap = 0;
@@ -10,14 +13,16 @@ const put = (anim) => { const p = pic(); if (!p) return; p.style.transition = an
 const reset = (anim) => { z = 1; x = y = 0; put(anim); };
 const move = (d) => { const n = at + d; if (n < 0 || n >= list.length) reset(true); else show(n, d); };
 export function mountLightbox() {
-  box = Object.assign(document.createElement("div"), { className: "lbx", hidden: true });
-  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "사례 크게 보기");
-  box.innerHTML = `<header><p class="lbx-name" aria-live="polite"></p><span class="lbx-n"></span><button type="button" class="ib" data-tray=""></button><button type="button" class="ib" data-close aria-label="닫기">${I.close}</button></header>
-    <div class="lbx-stage"></div><button type="button" class="ib lbx-prev" aria-label="이전 사례">${I.prev}</button><button type="button" class="ib lbx-next" aria-label="다음 사례">${I.next}</button>
-    <footer><div class="lbx-strip"></div><p class="note">시술 결과는 개인에 따라 다릅니다.</p></footer>`;
+  box = Object.assign(document.createElement("div"), { className: "lbx dark", hidden: true });
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.dataset.ta = "사례 크게 보기";
+  box.innerHTML = `<header><span class="lbx-n"></span><button type="button" class="ib" data-close data-ta="닫기">${I.close}</button></header>
+    <div class="lbx-stage"></div><button type="button" class="ib lbx-prev" data-ta="이전 사례">${I.prev}</button><button type="button" class="ib lbx-next" data-ta="다음 사례">${I.next}</button>
+    <aside class="lbx-side"><p class="eyebrow"></p><p class="lbx-name" aria-live="polite"></p><div class="hair"><i></i></div><div class="lbx-act"><button type="button" class="btn btn-line" data-tray="" data-text></button><a class="btn btn-line" data-same data-t="이 시술 사례 모두 보기"></a>${book("Reserve")}</div><p class="note" data-t="시술 결과는 개인에 따라 다릅니다."></p></aside>
+    <footer><div class="lbx-strip"></div></footer>`;
   document.body.append(box);
   dlg = trap(box, () => { box.hidden = true; $(".lbx-stage").innerHTML = ""; });
   box.addEventListener("click", (e) => {
+    if (e.target.closest("[data-same]")) { dlg.close(); return; }
     const b = e.target.closest("button"); if (!b) return;
     if ("close" in b.dataset) dlg.close(); else if ("tray" in b.dataset) toggleTray(b.dataset.tray);
     else if (b.matches(".lbx-prev")) move(-1); else if (b.matches(".lbx-next")) move(1); else if (b.dataset.i) show(+b.dataset.i);
@@ -46,13 +51,13 @@ export function mountLightbox() {
 }
 function show(i, dir = 0) {
   at = i; z = 1; x = y = 0; const c = list[i], s = serviceName(c), cat = getCategory(c.categoryId)?.name;
-  $(".lbx-stage").innerHTML = c.kind === "video" ? `<video class="lbx-pic" src="${c.full}" controls autoplay muted loop playsinline></video>`
-    : `<img class="lbx-pic" src="${c.full}" width="${c.w}" height="${c.h}" alt="${esc(s)} 사례" draggable="false">`;
+  $(".lbx-stage").innerHTML = c.kind === "video" ? `<video class="lbx-pic" src="${c.full}" poster="${c.poster}" controls autoplay muted loop playsinline></video>`
+    : `<img class="lbx-pic" src="${c.full}" width="${c.w}" height="${c.h}" alt="${T("{s} 사례", { s: esc(s) })}" draggable="false">`;
   if (dir) pic().classList.add(dir > 0 ? "from-r" : "from-l");
-  $(".lbx-name").innerHTML = `<b>${esc(s)}</b>${cat !== s ? ` <span>${esc(cat)}</span>` : ""}`; $(".lbx-n").textContent = `${i + 1} / ${list.length}`;
+  $(".lbx-side .eyebrow").textContent = en({ id: c.categoryId, name: cat }); $(".lbx-name").innerHTML = nameHtml(caseTitle(c)); $(".lbx-side .hair").classList.toggle("warm", !!PARTS[c.categoryId]?.warm); $(".lbx-side .hair i").style.transform = `scaleX(${(i + 1) / list.length})`; $("[data-same]").href = href(`treatments/${c.categoryId}/cases`, { service: c.serviceId }); $(".lbx-n").textContent = `${i + 1} / ${list.length}`;
   const b = $("[data-tray]"); b.dataset.tray = c.id; sync(b); $(".lbx-prev").disabled = !i; $(".lbx-next").disabled = i === list.length - 1;
   const from = Math.max(0, Math.min(i - 5, list.length - 11));
-  $(".lbx-strip").innerHTML = list.slice(from, from + 11).map((v, k) => `<button type="button" data-i="${from + k}" ${from + k === i ? 'aria-current="true"' : ""} aria-label="${from + k + 1}번째 사례">${v.thumb ? `<img src="${v.thumb}" alt="">` : "<span>영상</span>"}</button>`).join("");
+  $(".lbx-strip").innerHTML = list.slice(from, from + 11).map((v, k) => `<button type="button" data-i="${from + k}" ${from + k === i ? 'aria-current="true"' : ""} aria-label="${T("{n}번째 사례", { n: from + k + 1 })}">${v.thumb ? `<img src="${v.thumb}" alt="">` : `<span>${T("영상")}</span>`}</button>`).join("");
   if (list[i + 1]?.kind === "photo") new Image().src = list[i + 1].full;
 }
 export function openLightbox(cases, id, el) {

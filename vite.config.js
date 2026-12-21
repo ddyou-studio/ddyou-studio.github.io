@@ -14,7 +14,7 @@ function precacheSW() {
         e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(pub, path.join(d, e.name)).split(path.sep).join("/")]);
       const files = ["./", ...Object.keys(bundle).filter((f) => !f.endsWith(".map")).map((f) => "./" + f),
         ...walk(pub).filter((f) => f !== "sw.js" && !f.endsWith(".gitkeep")).map((f) => "./" + f)];
-      const lazy = (f) => /assets\/cases\/|Pretendard/.test(f);      // 수량이 많아 첫 방문에 모두 받지 않는다
+      const lazy = (f) => /assets\/(cases|film)\/|icons3d\/.+-turn|Pretendard/.test(f);      // 수량이 많아 첫 방문에 모두 받지 않는다
       const version = Date.now().toString(36);
       const src = `// 자동 생성 — vite.config.js
 const CACHE = "ddyou-curl-${version}";
@@ -22,7 +22,7 @@ const FILES = ${JSON.stringify([...new Set(files)].filter((f) => !lazy(f)), null
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || e.request.headers.has("range")) return;   // 영상은 구간 요청이라 그대로 통과시킨다
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
   const base = new URL("./", self.location).pathname;

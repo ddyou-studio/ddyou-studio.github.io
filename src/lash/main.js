@@ -8,7 +8,7 @@ import "../styles/overview.css";
 import "../styles/perm-menu.css";
 import { gsap } from "gsap";
 import { curls, loc } from "../data/curls.js";
-import { LANGS, getLang, setLang, onLangChange, t } from "../i18n.js";
+import { getLang, onLangChange, t } from "../i18n.js";
 import { PRESET_IDS } from "../scene/curvePresets.js";
 import { curlSvg } from "../fallback/renderCurlSilhouette.js";
 import { createCurlController } from "../interaction/curlController.js";
@@ -66,19 +66,10 @@ for (const c of curls) for (const v of Object.values(c.images || {})) {
   const im = new Image(); im.src = v.src; im.decode?.().catch(() => {});
 }
 
-// ---- 언어 전환 (기본 한국어, 매 실행 시 한국어로 시작) — 두 화면의 같은 위치에 동일한 전환 버튼 ----
-const langEls = [...document.querySelectorAll("[data-lang-switch]")];
-for (const langEl of langEls) {
-  langEl.innerHTML = LANGS.map((l) => `<button type="button" class="lang-btn" data-lang="${l.id}" lang="${l.html}" aria-label="${l.name}" aria-pressed="${l.id === "ko"}">${l.label}</button>`).join("");
-  langEl.addEventListener("click", (e) => { const b = e.target.closest(".lang-btn"); if (b) setLang(b.dataset.lang); });
-}
+// ---- 언어: 전환 버튼은 사이트 머리글(src/app/ui/lang.js)에 있고, 여기서는 바뀐 언어로 다시 그리기만 한다 ----
 function applyStaticText() {
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
-  for (const langEl of langEls) {
-    langEl.setAttribute("aria-label", t("lang"));
-    for (const b of langEl.children) b.setAttribute("aria-pressed", String(b.dataset.lang === getLang()));
-  }
   document.querySelectorAll(".photo-frame").forEach((f) => f.setAttribute("aria-label", t("zoom")));
   for (const btn of tabs) {
     const c = curls.find((x) => x.id === btn.dataset.id), L = loc(c, getLang());
@@ -95,7 +86,7 @@ const controller = createCurlController({
   curls, els, scene: sceneProxy, reducedMotion,
   onSelect: (id) => { moveIndicator(id); popIcon(id); fallbackShow(id); },
 });
-controller.renderContent(curls[0].id);
+controller.renderContent(curls[0].id); applyStaticText();
 moveIndicator(curls[0].id, false);
 
 tablist.addEventListener("click", (e) => {
@@ -180,13 +171,13 @@ function syncRunning() { scene?.setRunning(active && pages.page === "curl" && !d
 const overview = createOverview({
   curls, root: $("overview"), list: $("overview-list"), openBtn: $("overview-open"), closeBtn: $("overview-close"),
   app: $("shell"), reducedMotion,
-  onOpen: syncRunning,
-  onClose: syncRunning,
+  onOpen: () => { $("site").inert = true; syncRunning(); },
+  onClose: () => { $("site").inert = false; syncRunning(); },
   onPick: (id) => controller.select(id),
 });
 
 // ---- 사진 크게 보기 ----
-const viewer = createViewer({ curls, reducedMotion, onOpen: syncRunning, onClose: syncRunning });
+const viewer = createViewer({ curls, reducedMotion, onOpen: () => { $("site").inert = true; syncRunning(); }, onClose: () => { $("site").inert = overview.isOpen; syncRunning(); } });
 
 onLangChange(() => {
   applyStaticText();
@@ -253,11 +244,10 @@ export const lash = {
     if (page) pages.show(page);
     pages.moveIndicator(false); moveIndicator(controller.selectedId, false);
     syncRunning(); scene?.requestRender();
-    document.documentElement.lang = LANGS.find((l) => l.id === getLang()).html;
   },
   leave() {
     active = false;
     if (viewer.isOpen) viewer.close(); if (overview.isOpen) overview.close();
-    syncRunning(); document.documentElement.lang = "ko";
+    syncRunning();
   },
 };

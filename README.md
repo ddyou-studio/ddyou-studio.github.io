@@ -149,6 +149,11 @@ vite.config.js                    빌드 + 서비스워커(sw.js) 자동 생성
 ## 업데이트 10 (2026-12-20) — 새 메인, 시술 룩북, 상담 모드 (미배포)
 - 첫 화면이 새 메인(`src/app/`)으로 바뀌었고, 기존 속눈썹 앱(`src/lash/main.js`)은 `#/treatments/lash`에서 그대로 열린다. 컬 화면으로 바로 가기: `#/treatments/lash/curl`
 - 주소: `#/`, `#/treatments/{부위}?service=…`, `#/lookbook?category=…`, `#/consultation/{부위}`
+- 손으로 쓰는 기기에서는 한 번 밀면 한 장면씩 넘어간다(`src/app/film/swipe.js`). 첫 화면과 전후 화면에만 쓰고, PC의 휠 스크롤은 그대로다.
+- 매장 상담 모드는 개발 중이라 닫혀 있다. 열 때는 `index.html`의 `DDYOU_CONFIG`에 `consult: true`를 넣는다.
+- 부위 순서는 립 → 속눈썹펌 → 아이라인 → 두피 → 포인트 도트 → 눈썹. 화면은 `src/app/film/config.js`의 `PARTS`, 자료는 `DDYOU_REVIEW/catalog`의 `sortOrder`를 따른다.
+- 아이라인의 이름(PURE / EDGE / SIGNATURE LINE), 설명, 키워드, 컬러 안내, THE ART OF LINE 문구는 `DDYOU_REVIEW/catalog`에만 있다. 고친 뒤 `npm run content:build`.
+- `copyStatus: "draft"`인 항목은 담당자 확인 전 문구다. `content:build`가 목록을 알려 주며, 확인을 받기 전에는 배포하지 않는다.
 - 3D 조형물 6종은 `scripts/icons3d/scene.js`에서 만들고 `npm run icons3d`로 다시 굽는다. 화면에서는 이미지로만 돈다.
 
 ### 사례 사진 등록과 승인

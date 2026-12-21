@@ -66,11 +66,11 @@ function hair(pts, r) {
 
 const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide, ...o });
 const M = {
-  pearl: mat("#e9f3fa", { roughness: 0.28, iridescence: 0.5, iridescenceIOR: 1.35, sheen: 0.4, sheenColor: new THREE.Color("#bfe2f6") }),
-  ice: mat("#6fb5e2", { roughness: 0.16, iridescence: 0.35, iridescenceIOR: 1.3 }),
-  deep: mat("#3f86b4", { roughness: 0.14 }),
-  ink: mat("#0d1116", { roughness: 0.2 }),
-  chrome: new THREE.MeshPhysicalMaterial({ color: "#dfeaf1", metalness: 1, roughness: 0.1 }),
+  pearl: mat("#fbf6ee", { roughness: 0.28, iridescence: 0.5, iridescenceIOR: 1.35, sheen: 0.4, sheenColor: new THREE.Color("#f3e6d2") }),
+  ice: mat("#e6d8c4", { roughness: 0.16, iridescence: 0.35, iridescenceIOR: 1.3 }),
+  deep: mat("#1a2452", { roughness: 0.14 }),
+  ink: mat("#0c1230", { roughness: 0.2 }),
+  chrome: new THREE.MeshPhysicalMaterial({ color: "#efe8dc", metalness: 1, roughness: 0.1 }),
 };
 const add = (g, geo, m, p = [0, 0, 0]) => { const o = geo.isObject3D ? geo : new THREE.Mesh(geo); o.traverse((x) => { if (x.isMesh) x.material = m; }); o.position.add(new THREE.Vector3(...p)); g.add(o); return o; };
 const dome = (R, c = 0) => (x, y) => Math.sqrt(Math.max(0.02, R * R - x * x - (y - c) * (y - c))) - R;
@@ -133,9 +133,9 @@ const build = {
 
 // 스튜디오 조명: 큰 소프트박스들이 유광 표면에 길게 비치도록 직접 구성
 function studio(r) {
-  const s = new THREE.Scene(); s.background = new THREE.Color("#8fa9ba");
+  const s = new THREE.Scene(); s.background = new THREE.Color("#b3a795");
   const box = (w, h, p, i, c = "#ffffff") => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
-  box(7, 3.2, [-3, 7, 4], 9); box(1.6, 7, [-7, 1, 3], 6); box(1.2, 6, [7, 1, 2], 7, "#d7efff"); box(9, 4, [0, -6, 2], 1.1, "#a9d5ee"); box(6, 5, [0, 1, 9], 0.9); box(5, 5, [2, 3, -8], 1.8, "#bfe3f8");
+  box(7, 3.2, [-3, 7, 4], 9); box(1.6, 7, [-7, 1, 3], 6); box(1.2, 6, [7, 1, 2], 7, "#fff3e2"); box(9, 4, [0, -6, 2], 1.1, "#cdbca2"); box(6, 5, [0, 1, 9], 0.9); box(5, 5, [2, 3, -8], 1.8, "#f6e6cf");
   return new THREE.PMREMGenerator(r).fromScene(s, 0.02).texture;
 }
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

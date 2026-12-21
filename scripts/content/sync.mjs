@@ -1,6 +1,6 @@
 // 1단계: 사진 폴더 → cases.csv(검수표) + 미리보기 이미지. 모두 비공개 폴더에만 저장하고 네트워크를 쓰지 않는다.
 // 이미 적어 둔 검수 내용은 파일 해시로 찾아 그대로 유지한다.
-import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import sharp from "sharp"; import heic from "heic-convert";
+import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { execFileSync } from "node:child_process"; import sharp from "sharp"; import heic from "heic-convert";
 import { ROOT, REVIEW, readCsv, writeCsv, catalog, validate } from "./lib.mjs";
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/content/folder-map.json"), "utf8")), SRC = path.resolve(REVIEW, "..", map.source), MEDIA = path.join(REVIEW, "media"), CSV = path.join(REVIEW, "cases.csv");
 fs.mkdirSync(MEDIA, { recursive: true });
@@ -25,7 +25,12 @@ for (const [folder, rule] of Object.entries(map.folders)) {
     const buf = fs.readFileSync(path.join(dir, f)), hash = crypto.createHash("sha256").update(buf).digest("hex"), id = "c" + hash.slice(0, 10);
     if (rows.some((r) => r.hash === hash)) continue;
     if (!meta[id]) {
-      if (ext === ".mp4") { fs.writeFileSync(path.join(MEDIA, id + ".mp4"), buf); meta[id] = { kind: "video", w: 9, h: 16 }; }
+      if (ext === ".mp4") {
+        const png = path.join(MEDIA, id + ".png"); execFileSync(process.execPath, [path.join(ROOT, "scripts/content/video.mjs"), path.join(dir, f), path.join(MEDIA, id + ".mp4"), png]);
+        const s = await sharp(png).metadata(); meta[id] = { kind: "video", w: s.width, h: s.height };
+        for (const w of [480, 1400]) await sharp(png).resize({ width: w, withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.join(MEDIA, `${id}-${w}.webp`));
+        fs.rmSync(png);
+      }
       else {
         const head = buf.subarray(4, 12).toString("latin1"), isHeic = /^ftyp(hei|hev|mif|msf)/.test(head), input = isHeic ? withIcc(Buffer.from(await heic({ buffer: buf, format: "JPEG", quality: 0.95 })), buf) : buf;
         for (const w of [480, 1400]) { const o = await sharp(input).rotate().resize({ width: w, height: w === 480 ? undefined : 1800, fit: "inside", withoutEnlargement: true }).toColourspace("srgb").webp({ quality: w === 480 ? 78 : 86 }).toFile(path.join(MEDIA, `${id}-${w}.webp`)); meta[id] = { kind: "photo", w: o.width, h: o.height }; }
