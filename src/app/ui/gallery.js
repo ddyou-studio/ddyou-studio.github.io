@@ -22,7 +22,7 @@ export function createGallery(root, { onChange } = {}) {
     cols.innerHTML = list.length ? col.map((v) => `<div>${v.join("")}</div>`).join("")
       : `<div class="gal-empty"><p>${T(q.color ? "이 컬러로 분류된 사례가 아직 없어요." : "이 시술의 사례를 준비하고 있어요.")}</p>${q.color || q.type ? `<button type="button" class="btn btn-line btn-sm" data-clear>${T("필터 지우기")}</button>` : ""}</div>`;
     cols.querySelectorAll("[data-tray]").forEach(sync);
-    const left = list.length - n; more.innerHTML = left > 0 ? `<button type="button" class="btn btn-line" data-more>${T("사례 {n}개 더 보기", { n: left })}</button>` : "";
+    more.innerHTML = list.length > n ? `<button type="button" class="btn btn-line" data-more>${T("사례 더 보기")}</button>` : "";
   }
   function head() {
     const ts = getTypes(q), chip = (g, id, name, en) => `<button type="button" class="chip" data-g="${g}" data-v="${esc(id)}" aria-pressed="${(q[g] || "") === id}">${colorHtml(name, en)}</button>`;

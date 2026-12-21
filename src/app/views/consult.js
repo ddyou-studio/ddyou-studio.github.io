@@ -27,7 +27,7 @@ export function consult(root, r) {
     const b = strip.children[at]; if (b) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, top: b.offsetTop - strip.clientHeight / 2 + b.offsetHeight / 2, behavior: still.matches ? "auto" : "smooth" });
     stage.innerHTML = c ? `<button type="button" class="con-pic ${dir > 0 ? "from-r" : dir < 0 ? "from-l" : ""}" data-zoom aria-label="${T("{s} 사례 크게 보기", { s })}">${c.kind === "video" ? `<video src="${c.full}" muted autoplay loop playsinline></video>` : `<img src="${c.full}" alt="${T("{s} 사례", { s })}" draggable="false">`}</button>
       ${showBtn()}<p class="con-cap">${s}</p><button type="button" class="ib con-add" data-tray="${c.id}" data-text></button>
-      <div class="con-pn"><button type="button" class="ib" data-d="-1" aria-label="${T("이전 사례")}" ${at ? "" : "disabled"}>${I.prev}</button><span>${at + 1} / ${list.length}</span><button type="button" class="ib" data-d="1" aria-label="${T("다음 사례")}" ${at < list.length - 1 ? "" : "disabled"}>${I.next}</button></div>`
+      <div class="con-pn"><button type="button" class="ib" data-d="-1" aria-label="${T("이전 사례")}" ${at ? "" : "disabled"}>${I.prev}</button><button type="button" class="ib" data-d="1" aria-label="${T("다음 사례")}" ${at < list.length - 1 ? "" : "disabled"}>${I.next}</button></div>`
       : `<div class="con-none"><p>${T(color ? "이 컬러로 분류된 사례가 아직 없어요." : cat === "lash" ? "컬 디자인에서 사진과 3D로 비교해 보세요." : "사례를 준비하고 있어요.")}</p>${cat === "lash" ? `<a class="btn" href="${href("treatments/lash/curl")}">${T("컬 디자인 보기")}</a>` : ""}</div>`;
     const t = stage.querySelector("[data-tray]"); if (t) sync(t);
   }

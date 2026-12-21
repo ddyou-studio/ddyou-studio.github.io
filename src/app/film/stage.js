@@ -25,8 +25,8 @@ const real = (id, s) => {
 const go = (h, t) => `<a class="film-go" href="${h}" data-cur="VIEW">${t}</a>`;
 const links = (id, s) => {
   if (id === "lash") return go(href("treatments/lash"), T("속눈썹펌 메뉴 보기")) + go(href("treatments/lash/curl"), T("컬 3D 보기"));
-  const n = getCases({ category: id, service: s?.id }).length;
-  return (n ? go(href(`treatments/${id}/cases`, { service: s?.id }), T("사례 {n}개 보기", { n })) : "") + go(href(`treatments/${id}`), T("자세히 보기")) + (n ? "" : book("Book a Consultation →", "btn film-book").replace("<a", "<a data-magnet"));
+  const n = getCases({ category: id, service: s?.id }).length;      // 개수는 화면에 적지 않는다
+  return (n ? go(href(`treatments/${id}/cases`, { service: s?.id }), T("사례 보기")) : "") + go(href(`treatments/${id}`), T("자세히 보기")) + (n ? "" : book("Book a Consultation →", "btn film-book").replace("<a", "<a data-magnet"));
 };
 function part(id) {
   const p = PARTS[id], sv = list(id), one = lead(sv), warm = p.warm ? "warm" : "";
