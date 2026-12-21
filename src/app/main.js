@@ -33,7 +33,7 @@ async function render() {
   if (isLash) {
     leave?.(); leave = null; site.dataset.view = r.name; here = "lash";
     // 기존 속눈썹 앱: 처음 들어올 때만 내려받아 시작하고, 나가면 3D를 멈춘다
-    top.dataset.tone = "light"; top.classList.remove("is-solid"); page.innerHTML = ""; lashRoot.hidden = false; document.body.classList.add("is-lash"); document.title = `DDYOU ${T("속눈썹펌")}`; scrollTo(0, 0);
+    top.dataset.tone = "light"; barColor(false); top.classList.remove("is-solid"); page.innerHTML = ""; lashRoot.hidden = false; document.body.classList.add("is-lash"); document.title = `DDYOU ${T("속눈썹펌")}`; scrollTo(0, 0);
     lash ||= (await import("../lash/main.js")).lash;
     if (me !== seq) return;
     lash.enter(r.sub === "curl" ? "curl" : ""); first = false; back = true; return;
@@ -56,10 +56,11 @@ function draw(r, keep) {
   first = false; tone();
 }
 // 머리글은 아래에 깔린 화면의 밝기를 따라 글자색을 바꾼다
-const top = document.querySelector(".top"); let toneRaf = 0;
+const top = document.querySelector(".top"), bar = document.querySelector('meta[name="theme-color"]'); let toneRaf = 0;
+const barColor = (dark) => { bar.content = !dark ? "#DAE8F0" : page.querySelector(".hero") ? "#28385A" : "#212E49"; };      // 기기 상태 표시줄도 화면 맨 위와 같은 색으로 이어진다
 function tone() {
   toneRaf = 0; let now = null; for (const s of page.querySelectorAll("[data-tone]")) if (s.getBoundingClientRect().top <= 34) now = s;
-  top.dataset.tone = now?.dataset.tone || page.querySelector("[data-tone]")?.dataset.tone || "light"; top.classList.toggle("is-solid", !!now && (("solid" in now.dataset && (scrollY > 8 || now.dataset.tone === "light")) || now.getBoundingClientRect().bottom < 150));
+  top.dataset.tone = now?.dataset.tone || page.querySelector("[data-tone]")?.dataset.tone || "light"; barColor(top.dataset.tone === "dark"); top.classList.toggle("is-solid", !!now && (("solid" in now.dataset && (scrollY > 8 || now.dataset.tone === "light")) || now.getBoundingClientRect().bottom < 150));
 }
 for (const n of ["scroll", "resize"]) addEventListener(n, () => { toneRaf ||= requestAnimationFrame(tone); }, { passive: true });
 document.addEventListener("click", (e) => {
