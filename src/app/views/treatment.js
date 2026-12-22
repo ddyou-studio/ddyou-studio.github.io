@@ -31,12 +31,15 @@ export function treatment(root, r) {
 }
 
 // 01 메뉴: 속눈썹펌 메뉴와 같은 줄 구성. 줄을 누르면 그 시술의 전후로 간다
+// 메뉴 줄의 대표 사진. 지정한 시술은 전후 장면 대신 이 사진을 보여 준다(사례 ID, 사진 안 위치)
+const REP = { "brow-combo": ["cef7c2aa86b", "50% 34%"] };
 function menu(root, cat, r, to) {
   const sv = getServices(cat.id), ch = getChanges(cat.id);
   const row = (s, i) => {
     const c = ch.find((x) => x.service === s.id), list = getCases({ service: s.id }), o = getOptions(s)[0], first = list.find((x) => x.kind === "photo"), label = getLang() === "en" ? "" : EN[s.id], open = !s.held && list.length;
     const text = [...s.text, o ? T("선택 컬러: {v}", { v: o.values.map((v) => v.name).join(", ") }) : "", !s.text.length ? T("시술 안내를 준비하고 있어요.") : ""].filter(Boolean);
-    const pic = c ? pair(c) : first ? `<span class="ba"><img src="${first.thumb}" alt="" decoding="async"></span>` : "";
+    const rep = REP[s.id] && list.find((x) => x.id === REP[s.id][0]);
+    const pic = rep ? `<span class="ba"><img src="${rep.thumb}" alt="" decoding="async" style="object-position:${REP[s.id][1]}"></span>` : c ? pair(c) : first ? `<span class="ba"><img src="${first.thumb}" alt="" decoding="async"></span>` : "";
     const body = `<em>${String(i + 1).padStart(2, "0")}</em><span class="m-head"><b>${esc(s.name)}</b>${label ? `<small lang="en">${label}</small>` : ""}</span><span class="m-desc">${text.map((t) => `<span>${esc(t)}</span>`).join("")}${s.held || !list.length ? `<i>${T(s.held ? "명칭 확인 중" : "사례 준비 중")}</i>` : ""}</span>${open ? `<span class="m-pic">${pic}<u>${T(c ? "전후 보기" : "사례 보기")}</u></span>` : ""}`;
     return `<li>${!open ? `<p>${body}</p>` : `<a href="${to(c ? "after" : "cases", s.id)}" data-cur="VIEW">${body}</a>`}</li>`;
   };

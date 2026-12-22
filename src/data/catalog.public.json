@@ -1564,32 +1564,6 @@
    "h": 1800
   },
   {
-   "id": "c196dfadf32",
-   "categoryId": "brow",
-   "serviceId": "brow-shadow",
-   "color": null,
-   "tags": [],
-   "layout": "single",
-   "featured": false,
-   "last": true,
-   "kind": "photo",
-   "w": 1350,
-   "h": 1800
-  },
-  {
-   "id": "c678b830980",
-   "categoryId": "brow",
-   "serviceId": "brow-shadow",
-   "color": null,
-   "tags": [],
-   "layout": "single",
-   "featured": false,
-   "last": true,
-   "kind": "photo",
-   "w": 1350,
-   "h": 1800
-  },
-  {
    "id": "cfb2f505813",
    "categoryId": "brow",
    "serviceId": "brow-shadow",
@@ -1597,6 +1571,66 @@
    "tags": [],
    "layout": "single",
    "featured": false,
+   "last": false,
+   "kind": "photo",
+   "w": 1350,
+   "h": 1800
+  },
+  {
+   "id": "cc83d9d97b5",
+   "categoryId": "brow",
+   "serviceId": "brow-shadow",
+   "color": null,
+   "tags": [
+    "labelled"
+   ],
+   "layout": "combined",
+   "featured": true,
+   "last": false,
+   "kind": "photo",
+   "w": 1350,
+   "h": 1800
+  },
+  {
+   "id": "c2945e2ff25",
+   "categoryId": "brow",
+   "serviceId": "brow-shadow",
+   "color": null,
+   "tags": [
+    "labelled"
+   ],
+   "layout": "combined",
+   "featured": true,
+   "last": false,
+   "kind": "photo",
+   "w": 1350,
+   "h": 1800
+  },
+  {
+   "id": "cae601cd4f2",
+   "categoryId": "brow",
+   "serviceId": "brow-shadow",
+   "color": null,
+   "tags": [
+    "labelled"
+   ],
+   "layout": "combined",
+   "featured": true,
+   "last": false,
+   "kind": "photo",
+   "w": 1350,
+   "h": 1800
+  },
+  {
+   "id": "cc08bf88feb",
+   "categoryId": "brow",
+   "serviceId": "brow-shadow",
+   "color": null,
+   "tags": [
+    "labelled"
+   ],
+   "layout": "combined",
+   "featured": true,
    "last": false,
    "kind": "photo",
    "w": 1350,
@@ -1739,7 +1773,7 @@
    "color": null,
    "tags": [],
    "layout": "single",
-   "featured": false,
+   "featured": true,
    "last": false,
    "kind": "photo",
    "w": 1012,

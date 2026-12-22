@@ -10,7 +10,7 @@ export function createGallery(root, { onChange } = {}) {
   root.classList.add("gal"); root.innerHTML = '<div class="gal-bar"></div><div class="gal-cols"></div><div class="gal-more"></div>';
   const [bar, cols, more] = root.children, count = () => Math.max(2, Math.min(4, Math.floor(root.clientWidth / 270)));
   function tile(c, i) {
-    const s = esc(serviceName(c)), badge = c.kind === "video" ? T("영상") : c.layout === "combined" ? T("전후") : "";
+    const s = esc(serviceName(c)), badge = c.kind === "video" ? T("영상") : c.layout === "combined" && !c.tags?.includes("labelled") ? T("전후") : "";      // 사진에 BEFORE/AFTER 글자가 이미 있으면 표시 생략
     const media = c.kind === "video" ? `<video src="${c.full}" poster="${c.thumb}" muted playsinline loop preload="none" style="aspect-ratio:${c.w}/${c.h}"></video>`
       : `<img src="${c.thumb}" srcset="${c.thumb} 480w, ${c.full} ${c.w}w" sizes="(max-width:700px) 50vw, 330px" width="${c.w}" height="${c.h}" loading="lazy" decoding="async" alt="${T("{s} 사례", { s })}">`;
     return `<article class="tile" style="--i:${i % PAGE}"><button type="button" class="tile-open" data-id="${c.id}" aria-label="${T("{s} 사례 크게 보기", { s })}">${media}${badge ? `<span>${badge}</span>` : ""}</button><button type="button" class="ib tile-add" data-tray="${c.id}"></button><p>${nameHtml(caseTitle(c))}</p></article>`;

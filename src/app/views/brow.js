@@ -14,7 +14,7 @@ import { T } from "../text.js";
 
 const KIND = { "brow-natural": ["natural", "Natural"], "brow-shadow": ["shadow", "Shadow"], "brow-combo": ["combo", "Combo"] };
 // 눈썹이 잘 보이는 사례를 먼저 보여 준다. [사례, 보이는 위치, 확대, 확대 기준] — 원본은 그대로 두고 화면에서만 자른다
-const SHOW = { "brow-natural": [["c46d866a85f", "50% 34%", 1, "50% 50%"]], "brow-shadow": [["c09e55be665", "50% 30%", 1.5, "50% 46%"], ["c868304ec3b", "50% 26%", 2, "50% 50%"]], "brow-combo": [["c4b4fa1426b", "50% 42%", 1.12, "50% 50%"], ["c6d36cc1764", "50% 100%", 1.12, "50% 80%"]] };
+const SHOW = { "brow-natural": [["c46d866a85f", "50% 34%", 1, "50% 50%"]], "brow-shadow": [["c09e55be665", "50% 30%", 1.5, "50% 46%"], ["c868304ec3b", "50% 26%", 2, "50% 50%"]], "brow-combo": [["cef7c2aa86b", "50% 33%", 1, "50% 50%"], ["c4b4fa1426b", "50% 42%", 1.12, "50% 50%"]] };
 export function browDesign(root, cat, r, to) {
   const list = getServices(cat.id).filter((s) => KIND[s.id] && !s.held), $ = (s) => root.querySelector(s); let at = Math.max(0, list.findIndex((s) => s.id === r.q.service)), scene = null, gone = false, tl = null;
   const shots = (s) => { const c = getCases({ service: s.id }).filter((x) => x.kind === "photo"), pick = (SHOW[s.id] || []).map(([id, pos, z, o]) => [c.find((x) => x.id === id), `object-position:${pos};transform:scale(${z});transform-origin:${o}`]).filter(([x]) => x); return pick.length ? pick : c.slice(0, 2).map((x) => [x, ""]); };

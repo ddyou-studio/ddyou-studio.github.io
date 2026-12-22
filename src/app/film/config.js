@@ -6,7 +6,7 @@ export const CONFIG = {
   bookUrl: user.bookUrl ?? "",                                                // 비우면 예약 버튼이 모두 사라진다
   film: user.film || asset("assets/film/light.mp4"), poster: asset("assets/film/poster.jpg"),
   lerp: user.lerp || 0.09,
-  consult: user.consult === true,                                             // 매장 상담 모드: 개발 중이라 닫아 둔다. 열 때는 index.html의 DDYOU_CONFIG에 consult: true
+  consult: user.consult === true,                                             // 매장 상담 모드: index.html의 DDYOU_CONFIG에서 consult: true일 때만 열린다(2026-12-22 공개)
 };
 export const FACE = { src: asset("assets/film/face.webp"), before: asset("assets/film/face-before.webp"), blur: asset("assets/film/face-soft.webp"), w: 1121, h: 1403, alt: "정면을 바라보는 여성 모델의 얼굴" };
 // 첫 화면, 메뉴, 시술 화면이 같은 번호와 이름을 쓴다. at: 얼굴 사진에서 카메라가 잡는 중심 x, y와 폭   spot: 점 위치 x, y와 이름표까지의 거리(화면 비율)   change: 모델의 전후 사진에서 달라지는 부위   cam: 첫 장면에서 다가가는 중심 x, y와 폭   dot: 첫 장면 얼굴 위의 점 x, y와 이름표까지의 거리 dx, dy(px)   tag: 점 옆 영문 이름표(디자인 고정, 번역하지 않음)

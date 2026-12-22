@@ -48,7 +48,7 @@ export function getCases({ category, service, color, type } = {}) {
 }
 // 실제로 사진이 있는 보기 방식만 만든다
 export function getTypes(q) {
-  const all = getCases({ ...q, type: "" }), tags = [...new Set(all.flatMap((c) => c.tags))];
+  const all = getCases({ ...q, type: "" }), tags = [...new Set(all.flatMap((c) => c.tags))].filter((t) => t !== "labelled");   // labelled: 사진에 전후 글자가 있다는 내부 표시라 보기 방식에서 뺀다
   return [["", "전체"], ["combined", "전후 한 장"], ["single", "시술 컷"], ...tags.map((t) => [t, t]), ["video", "영상"]]
     .map(([id, name]) => ({ id, name: T(name), n: all.filter((c) => matchType(c, id)).length }))
     .filter((t, i) => i === 0 || (t.n && t.n < all.length));
