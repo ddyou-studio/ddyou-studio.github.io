@@ -32,7 +32,7 @@ export function treatment(root, r) {
 
 // 01 메뉴: 속눈썹펌 메뉴와 같은 줄 구성. 줄을 누르면 그 시술의 전후로 간다
 // 메뉴 줄의 대표 사진. 지정한 시술은 전후 장면 대신 이 사진을 보여 준다(사례 ID, 사진 안 위치)
-const REP = { "brow-combo": ["cef7c2aa86b", "50% 34%"] };
+const REP = { "brow-combo": ["c4b4fa1426b", "50% 46%"] };
 function menu(root, cat, r, to) {
   const sv = getServices(cat.id), ch = getChanges(cat.id);
   const row = (s, i) => {
